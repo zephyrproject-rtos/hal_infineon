@@ -1556,6 +1556,7 @@ typedef struct {
     whd_event_header_t *event_header;
 } whd_event_data_t;
 
+/** Association IE output buffers, each at least 512 bytes long. */
 typedef struct {
     uint8_t *req_ies;
     size_t req_ies_len;

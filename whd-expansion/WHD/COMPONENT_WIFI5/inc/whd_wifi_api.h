@@ -1558,6 +1558,15 @@ extern whd_result_t whd_network_get_bsscfgidx_from_ifp(whd_interface_t ifp, uint
  */
 extern whd_result_t whd_wifi_get_bss_info(whd_interface_t ifp, wl_bss_info_t *bi);
 
+/** Function to get assoc request and response ie information
+ *
+ *  @param ifp             Pointer to handle instance of whd interface
+ *  @param whd_assoc_info  Pointer to the whd_assoc_info_t that recording req/resp ie and length
+ *
+ *  @return WHD_SUCCESS or Error code
+ */
+extern whd_result_t whd_get_assoc_ie_info(whd_interface_t ifp, whd_assoc_info_t *whd_assoc_info);
+
 /** @brief Set the firmware security algorithm mask.
  * @param ifp Interface handle.
  * @param algos Algorithms to enable.
