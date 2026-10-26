@@ -170,7 +170,7 @@ void CY_ASSERT_HANDLER(void);
     #define CY_UNUSED           __attribute__ ((unused))
     #define CY_NOINLINE         __attribute__ ((noinline))
 // Specifies the minimum alignment (in bytes) for variables of the specified type.
-    #define CY_ALIGN(align)     __ALIGNED(align)
+    #define CY_ALIGN(align)     __attribute__ ((aligned(align)))
     #define CY_RAMFUNC_BEGIN    __attribute__ ((section(".cy_ramfunc")))
     #define CY_RAMFUNC_END
 #elif defined (__GNUC__)
@@ -197,7 +197,7 @@ void CY_ASSERT_HANDLER(void);
 
     #define CY_UNUSED           __attribute__ ((unused))
     #define CY_NOINLINE         __attribute__ ((noinline))
-    #define CY_ALIGN(align)     __ALIGNED(align)
+    #define CY_ALIGN(align)     __attribute__ ((aligned(align)))
 #elif defined (__ICCARM__)
     #define CY_PRAGMA(x)        _Pragma(#x)
     #define CY_NOINIT           __no_init
@@ -209,7 +209,7 @@ void CY_ASSERT_HANDLER(void);
     #if (__VER__ < 8010001)
         #define CY_ALIGN(align) CY_PRAGMA(data_alignment = align)
     #else
-        #define CY_ALIGN(align) __ALIGNED(align)
+        #define CY_ALIGN(align) __attribute__ ((aligned(align)))
     #endif // (__VER__ < 8010001)
 #else // if defined(__ARMCC_VERSION)
     #error "An unsupported toolchain"
