@@ -412,6 +412,24 @@ blobs:
     description: "Wi-Fi CLM for CYW43439 (mfgtest) Device"
     doc-url: https://github.com/Infineon/whd-expansion
 
+  # CYW43455 firmware and CLM
+  - path: img/whd/resources/firmware/COMPONENT_43455/cyfmac43455-sdio.bin
+    sha256: eaff8d2b6d2501bb5c477ba343900c7487af915898eac13bc91b33b1285dadce
+    type: img
+    version: '7.45.286'
+    license-path: zephyr/blobs/LICENSE.cypress
+    url: https://raw.githubusercontent.com/Infineon/ifx-linux-firmware/d24c95cce5e77b04736972ba05ccd06da6cc377f/firmware/cyfmac43455-sdio.bin
+    description: "Wi-Fi firmware for CYW43455"
+    doc-url: https://github.com/Infineon/ifx-linux-firmware
+  - path: img/whd/resources/clm/COMPONENT_43455/cyfmac43455-sdio.clm_blob
+    sha256: 8fbe9fc2952e2fbab062a142c1ea3e261cd74604761e12f304781b911df4a328
+    type: img
+    version: 'v1 200520'
+    license-path: zephyr/blobs/LICENSE.cypress
+    url: https://raw.githubusercontent.com/Infineon/ifx-linux-firmware/d24c95cce5e77b04736972ba05ccd06da6cc377f/firmware/cyfmac43455-sdio.clm_blob
+    description: "Wi-Fi CLM for CYW43455"
+    doc-url: https://github.com/Infineon/ifx-linux-firmware
+
   #CYW4373 Device
   #firmware
   - path: img/whd/resources/firmware/COMPONENT_4373/4373A0.bin
