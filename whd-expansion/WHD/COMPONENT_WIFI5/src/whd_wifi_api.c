@@ -4902,7 +4902,7 @@ whd_result_t whd_arp_hostip_list_add(whd_interface_t ifp, uint32_t *host_ipv4_li
     whd_result_t whd_ret = WHD_SUCCESS;
     if (host_ipv4_list == NULL)
     {
-        WPRINT_WHD_ERROR( ("%s() BAD ARGS ifp:%p host_ipv4_list:%u count %d\n", __func__, ifp, (int)host_ipv4_list,
+        WPRINT_WHD_ERROR( ("%s() BAD ARGS ifp:%p host_ipv4_list:%p count %d\n", __func__, ifp, (void *)host_ipv4_list,
                            (int)count) );
         return WHD_BADARG;
     }
