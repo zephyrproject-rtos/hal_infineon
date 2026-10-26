@@ -54,9 +54,15 @@ typedef double cy_float64_t; /**< Specific-length typedef for the basic numerica
 
 /** Halt the processor in the debug state
  */
+#if defined(__aarch64__)
+#define CY_HALT()   do {                        \
+                        __asm("    brk   #1");   \
+                    } while(false)
+#else
 #define CY_HALT()   do {                        \
                         __asm("    bkpt    1");  \
                     } while(false)
+#endif
 
 
 /** Default assert handler.
