@@ -1530,6 +1530,7 @@ whd_result_t whd_set_wsec_info_algos(whd_interface_t ifp, uint32_t algos, uint32
         uint8_t  *buf;
         whd_buffer_t buffer;
 
+        CHECK_IFP_NULL(ifp);
         whd_driver = ifp->whd_driver;
         CHECK_DRIVER_NULL(whd_driver);
         tlv_data_len = sizeof(tlv_data);
@@ -1538,12 +1539,15 @@ whd_result_t whd_set_wsec_info_algos(whd_interface_t ifp, uint32_t algos, uint32
 
         buf = whd_proto_get_iovar_buffer(whd_driver, &buffer, param_len, IOVAR_STR_WSEC_INFO);
         CHECK_IOCTL_BUFFER(buf);
+        whd_mem_memset(buf, 0, param_len);
 
         wsec_info = (wl_wsec_info_t *)buf;
         wsec_info->version = WL_WSEC_INFO_VERSION;
+        wsec_info->num_tlvs = 1;
         wsec_info_tlv = (whd_xtlv_t *)(buf + offsetof(struct wl_wsec_info, tlvs));
 
-        wsec_info->num_tlvs++;
+        algos = htod32(algos);
+        mask = htod32(mask);
         whd_mem_memcpy(tlv_data, &algos, sizeof(algos));
         whd_mem_memcpy(tlv_data + sizeof(algos), &mask, sizeof(mask));
 
