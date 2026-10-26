@@ -54,6 +54,7 @@
 #endif
 #ifdef WHD_ZEPHYR
 #include "airoc_whd_hal_common.h"
+#include <zephyr/sd/sd.h>
 #endif
 #ifdef CYCFG_ULP_SUPPORT_ENABLED
 #include "cy_network_mw_core.h"
@@ -343,6 +344,48 @@ whd_result_t whd_bus_sdio_send_buffer(whd_driver_t whd_driver, whd_buffer_t buff
     return WHD_SUCCESS;
 }
 
+static uint8_t whd_bus_sdio_get_f0_block_size(whd_driver_t whd_driver)
+{
+    uint8_t block_size = (uint8_t)SDIO_64B_BLOCK;
+
+#if defined(WHD_ZEPHYR) && defined(WHD_USE_CUSTOM_HAL_IMPL)
+    const struct sd_card *sd = (const struct sd_card *)whd_driver->bus_priv->sdio_obj;
+
+    if ( (sd != NULL) && (sd->func0.cis.max_blk_size > 0U) &&
+         (sd->func0.cis.max_blk_size < block_size) )
+    {
+        block_size = (uint8_t)sd->func0.cis.max_blk_size;
+    }
+#else
+    UNUSED_PARAMETER(whd_driver);
+#endif
+
+    return block_size;
+}
+
+static whd_result_t whd_bus_sdio_set_f0_block_size(whd_driver_t whd_driver)
+{
+    uint8_t target_block_size = whd_bus_sdio_get_f0_block_size(whd_driver);
+    uint8_t block_size;
+
+    for (uint32_t attempt = 0; attempt < F0_WORKING_TIMEOUT_MS; ++attempt)
+    {
+        CHECK_RETURN(whd_bus_write_register_value(whd_driver, BUS_FUNCTION, SDIOD_CCCR_BLKSIZE_0, 1,
+                                                  target_block_size) );
+        CHECK_RETURN(whd_bus_read_register_value(whd_driver, BUS_FUNCTION, SDIOD_CCCR_BLKSIZE_0, 1,
+                                                 &block_size) );
+        if (block_size == target_block_size)
+        {
+            return whd_bus_write_register_value(whd_driver, BUS_FUNCTION, SDIOD_CCCR_BLKSIZE_0, 1,
+                                                target_block_size);
+        }
+        (void)cy_rtos_delay_milliseconds(1);
+    }
+
+    WPRINT_WHD_ERROR( ("Timeout while setting Function 0 block size\n") );
+    return WHD_TIMEOUT;
+}
+
 whd_result_t whd_bus_sdio_init(whd_driver_t whd_driver)
 {
     uint8_t byte_data;
@@ -393,31 +436,7 @@ whd_result_t whd_bus_sdio_init(whd_driver_t whd_driver)
          * until after we change the bus speed further down */
     }
 
-    /* Set the block size */
-
-    /* Wait till the backplane is ready */
-    loop_count = 0;
-    while ( ( (result = whd_bus_write_register_value(whd_driver, BUS_FUNCTION, SDIOD_CCCR_BLKSIZE_0, (uint8_t)1,
-                                                     (uint32_t)SDIO_64B_BLOCK) ) == WHD_SUCCESS ) &&
-            ( (result = whd_bus_read_register_value (whd_driver, BUS_FUNCTION, SDIOD_CCCR_BLKSIZE_0, (uint8_t)1,
-                                                     &byte_data) ) == WHD_SUCCESS ) &&
-            (byte_data != (uint8_t)SDIO_64B_BLOCK) &&
-            (loop_count < (uint32_t)F0_WORKING_TIMEOUT_MS) )
-    {
-        (void)cy_rtos_delay_milliseconds( (uint32_t)1 );    /* Ignore return - nothing can be done if it fails */
-        loop_count++;
-        if (loop_count >= (uint32_t)F0_WORKING_TIMEOUT_MS)
-        {
-            /* If the system fails here, check the high frequency crystal is working */
-            WPRINT_WHD_ERROR( ("Timeout while setting block size, %s failed at %d \n", __func__, __LINE__) );
-            return WHD_TIMEOUT;
-        }
-    }
-
-    CHECK_RETURN(result);
-
-    CHECK_RETURN(whd_bus_write_register_value(whd_driver, BUS_FUNCTION, SDIOD_CCCR_BLKSIZE_0,   (uint8_t)1,
-                                              (uint32_t)SDIO_64B_BLOCK) );
+    CHECK_RETURN(whd_bus_sdio_set_f0_block_size(whd_driver) );
     CHECK_RETURN(whd_bus_write_register_value(whd_driver, BUS_FUNCTION, SDIOD_CCCR_F1BLKSIZE_0, (uint8_t)1,
                                               (uint32_t)SDIO_64B_BLOCK) );
     CHECK_RETURN(whd_bus_write_register_value(whd_driver, BUS_FUNCTION, SDIOD_CCCR_F2BLKSIZE_0, (uint8_t)1,
@@ -1487,32 +1506,7 @@ whd_result_t whd_bus_sdio_reinit_stats(whd_driver_t whd_driver, whd_bool_t wake_
          * until after we change the bus speed further down */
     }
 
-    /* Set the block size */
-    /* Wait till the backplane is ready */
-    loop_count = 0;
-    while ( ( (result = whd_bus_write_register_value(whd_driver, BUS_FUNCTION, SDIOD_CCCR_BLKSIZE_0, (uint8_t)1,
-                                                     (uint32_t)SDIO_64B_BLOCK) ) == WHD_SUCCESS ) &&
-            ( (result = whd_bus_read_register_value (whd_driver, BUS_FUNCTION, SDIOD_CCCR_BLKSIZE_0, (uint8_t)1,
-                                                     &byte_data) ) == WHD_SUCCESS ) &&
-            (byte_data != (uint8_t)SDIO_64B_BLOCK) &&
-            (loop_count < (uint32_t)F0_WORKING_TIMEOUT_MS) )
-    {
-        (void)cy_rtos_delay_milliseconds( (uint32_t)1 );    /* Ignore return - nothing can be done if it fails */
-        loop_count++;
-        if (loop_count >= (uint32_t)F0_WORKING_TIMEOUT_MS)
-        {
-            /* If the system fails here, check the high frequency crystal is working */
-            WPRINT_WHD_ERROR( ("Timeout while setting block size\n") );
-            return WHD_TIMEOUT;
-        }
-    }
-
-    CHECK_RETURN(result);
-
-    WPRINT_WHD_DEBUG( ("Modding registers for blocks\n") );
-
-    CHECK_RETURN(whd_bus_write_register_value(whd_driver, BUS_FUNCTION, SDIOD_CCCR_BLKSIZE_0,   (uint8_t)1,
-                                              (uint32_t)SDIO_64B_BLOCK) );
+    CHECK_RETURN(whd_bus_sdio_set_f0_block_size(whd_driver) );
     CHECK_RETURN(whd_bus_write_register_value(whd_driver, BUS_FUNCTION, SDIOD_CCCR_F1BLKSIZE_0, (uint8_t)1,
                                               (uint32_t)SDIO_64B_BLOCK) );
     CHECK_RETURN(whd_bus_write_register_value(whd_driver, BUS_FUNCTION, SDIOD_CCCR_F2BLKSIZE_0, (uint8_t)1,
