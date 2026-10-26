@@ -896,6 +896,7 @@ typedef struct whd_scan_result
     struct whd_scan_result *next;               /**< Pointer to the next scan result                                           */
     uint8_t *ie_ptr;                            /**< Pointer to received Beacon/Probe Response IE(Information Element)         */
     uint32_t ie_len;                            /**< Length of IE(Information Element)                                         */
+    wl_bss_info_t bss_info;                     /**< Fixed BSS metadata for host supplicants */
 } whd_scan_result_t;
 #pragma pack()
 

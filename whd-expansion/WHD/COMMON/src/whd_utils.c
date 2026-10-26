@@ -164,10 +164,15 @@ whd_tlv8_data_t *whd_tlv_find_tlv8(const uint8_t *message, uint32_t message_leng
 
 whd_tlv8_data_t *whd_tlv_find_tlv8(const uint8_t *message, uint32_t message_length, uint8_t type)
 {
-    while (message_length != 0)
+    if (message == NULL)
+    {
+        return NULL;
+    }
+
+    while (message_length >= sizeof(whd_tlv8_header_t) )
     {
         uint8_t current_tlv_type   = message[0];
-        uint16_t current_tlv_length = (uint16_t)(message[1] + 2);
+        uint16_t current_tlv_length = (uint16_t)(message[1] + sizeof(whd_tlv8_header_t) );
 
         /* Check if we've overrun the buffer */
         if (current_tlv_length > message_length)
@@ -185,7 +190,7 @@ whd_tlv8_data_t *whd_tlv_find_tlv8(const uint8_t *message, uint32_t message_leng
         message        += current_tlv_length;
         message_length -= current_tlv_length;
     }
-    return 0;
+    return NULL;
 }
 
 whd_tlv8_header_t *whd_parse_tlvs(const whd_tlv8_header_t *tlv_buf, uint32_t buflen,
