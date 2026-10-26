@@ -1104,7 +1104,21 @@ static whd_bool_t whd_is_fw_sr_capable(whd_driver_t whd_driver)
     /* Get chip number */
     uint16_t wlan_chip_id = whd_chip_get_chip_id(whd_driver);
 
-    if ( (wlan_chip_id == 43430) || (wlan_chip_id == 43439) )
+    if (wlan_chip_id == 0x4345)
+    {
+        /* brcmf_chip_sr_capable(): firmware enables SR in PMU chipcontrol 3. */
+        if (whd_bus_write_backplane_value(whd_driver, PMU_CHIPCONTROL_ADDR(whd_driver), 4, 3) != WHD_SUCCESS)
+        {
+            return WHD_FALSE;
+        }
+        if (whd_bus_read_backplane_value(whd_driver, PMU_CHIPCONTROL_DATA(whd_driver), 4,
+                                         (uint8_t *)&srctrl) != WHD_SUCCESS)
+        {
+            return WHD_FALSE;
+        }
+        return (srctrl & PMU_CC3_SR_ENABLE) != 0 ? WHD_TRUE : WHD_FALSE;
+    }
+    else if ( (wlan_chip_id == 43430) || (wlan_chip_id == 43439) )
     {
         /* check if fw initialized sr engine */
         if (whd_bus_read_backplane_value(whd_driver, (uint32_t)CHIPCOMMON_SR_CONTROL1, (uint8_t)4,
@@ -1211,12 +1225,12 @@ static whd_result_t whd_enable_save_restore(whd_driver_t whd_driver)
                                                       (uint8_t)1, data) );
         }
 
-        /* Set brcmCardCapability to noCmdDecode mode.
-         * It makes sdiod_aos to wakeup host for any activity of cmd line, even though
-         * module won't decode cmd or respond
-         */
+        /* Match brcmf_sdio_sr_init(): CYW43455 uses CMD14 decoding in the always-on core. */
+        data = (wlan_chip_id == 0x4345) ?
+               (SDIOD_CCCR_BRCM_CARDCAP_CMD14_SUPPORT | SDIOD_CCCR_BRCM_CARDCAP_CMD14_EXT) :
+               SDIOD_CCCR_BRCM_CARDCAP_CMD_NODEC;
         CHECK_RETURN(whd_bus_write_register_value(whd_driver, BUS_FUNCTION, (uint32_t)SDIOD_CCCR_BRCM_CARDCAP,
-                                                  (uint8_t)1, SDIOD_CCCR_BRCM_CARDCAP_CMD_NODEC) );
+                                                  (uint8_t)1, data) );
         if ( (wlan_chip_id == 43012) || (wlan_chip_id == 0x4373) || (wlan_chip_id == 55560) || (wlan_chip_id == 55500) || (wlan_chip_id == 43022) )
         {
             CHECK_RETURN(whd_bus_write_register_value(whd_driver, BACKPLANE_FUNCTION, (uint32_t)SDIO_CHIP_CLOCK_CSR,
@@ -1301,7 +1315,8 @@ static whd_result_t whd_kso_enable(whd_driver_t whd_driver, whd_bool_t enable)
 
     /* 1st KSO write goes to AOS wake up core if device is asleep  */
     /* Possibly device might not respond to this cmd. So, don't check return value here */
-    if ( (wlan_chip_id == 43430) || (wlan_chip_id == 43439) || (wlan_chip_id == 43340) || (wlan_chip_id == 43342) )
+    if ( (wlan_chip_id == 0x4345) || (wlan_chip_id == 43430) || (wlan_chip_id == 43439) ||
+         (wlan_chip_id == 43340) || (wlan_chip_id == 43342) )
     {
         /* 2 Sequential writes to KSO bit are required for SR module to wakeup, both write can fail */
         CHECK_RETURN_IGNORE(whd_bus_write_register_value(whd_driver, BACKPLANE_FUNCTION, (uint32_t)SDIO_SLEEP_CSR,
