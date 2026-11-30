@@ -26,7 +26,6 @@
 
 #if defined (CY_DEVICE_SERIES_CYT2B6)   /* *** TVIIBE 512K *** */
 
-#define STACK_SIZE                      0x1000
 #define RAMVECTORS_ALIGNMENT            8
 
 #define SRAM_START_RESERVE              0
@@ -43,7 +42,6 @@
 
 #elif defined (CY_DEVICE_SERIES_CYT2B7) /* *** TVIIBE 1M *** */
 
-#define STACK_SIZE                      0x1000
 #define RAMVECTORS_ALIGNMENT            8
 
 #define SRAM_START_RESERVE              0
@@ -60,7 +58,6 @@
 
 #elif defined (CY_DEVICE_SERIES_CYT2B9) /* *** TVIIBE 2M *** */
 
-#define STACK_SIZE                      0x1000
 #define RAMVECTORS_ALIGNMENT            8
 
 #define SRAM_START_RESERVE              0
@@ -77,7 +74,6 @@
 
 #elif defined (CY_DEVICE_SERIES_CYT2BL) /* *** TVIIBE 4M *** */
 
-#define STACK_SIZE                      0x1000
 #define RAMVECTORS_ALIGNMENT            8
 
 #define SRAM_START_RESERVE              0
