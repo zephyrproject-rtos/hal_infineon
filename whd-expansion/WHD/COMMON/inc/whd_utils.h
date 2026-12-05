@@ -20,6 +20,7 @@
  *
  * Utilities to help do specialized (not general purpose) WHD specific things
  */
+#include <stddef.h>
 #include "whd_chip.h"
 #include "whd_events_int.h"
 #include "whd_types_int.h"
@@ -76,7 +77,7 @@ typedef struct {
 /**
  * Get the offset (in bytes) of a member within a structure
  */
-#define OFFSET(type, member)                          ( (uint32_t)&( (type *)0 )->member )
+#define OFFSET(type, member)                          offsetof(type, member)
 
 /**
  * determine size (number of elements) in an array

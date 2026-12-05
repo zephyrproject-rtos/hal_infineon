@@ -227,6 +227,7 @@ whd_result_t get_arm_core_base_address(uint16_t wlan_chip_id, uint32_t *addr)
 {
     switch (wlan_chip_id)
     {
+        case 0x4345:
         case 0x4373:
         case 55560:
         case 55500:
@@ -274,6 +275,7 @@ whd_result_t get_sdiod_core_base_address(uint16_t wlan_chip_id, uint32_t *addr)
 {
     switch (wlan_chip_id)
     {
+        case 0x4345:
         case 55560:
             *addr = 0x18004000;
             break;
@@ -299,6 +301,7 @@ whd_result_t get_pmu_base_address(uint16_t wlan_chip_id, uint32_t *addr)
 {
     switch (wlan_chip_id)
     {
+        case 0x4345:
         case 0x4373:
         case 43430:
         case 43439:
@@ -341,6 +344,10 @@ whd_result_t get_chip_ram_size(uint16_t wlan_chip_id, uint32_t *size)
     {
         *size = 0xA0000;
     }
+    else if (wlan_chip_id == 0x4345)
+    {
+        *size = (800 * 1024);
+    }
     else if (wlan_chip_id == 0x4373)
     {
         *size = 0xE0000;
@@ -370,7 +377,11 @@ whd_result_t get_chip_ram_size(uint16_t wlan_chip_id, uint32_t *size)
 whd_result_t get_atcm_ram_base_address(uint16_t wlan_chip_id, uint32_t *size)
 {
     *size = 0;
-    if (wlan_chip_id == 0x4373)
+    if (wlan_chip_id == 0x4345)
+    {
+        *size = 0x198000;
+    }
+    else if (wlan_chip_id == 0x4373)
     {
         *size = 0x160000;
     }

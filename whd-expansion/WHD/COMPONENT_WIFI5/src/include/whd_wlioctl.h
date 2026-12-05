@@ -795,6 +795,7 @@ typedef enum
 #define WPA2_AUTH_FILS_SHA256   0x10000 /* FILS with SHA256 key derivation */
 #define WPA2_AUTH_FILS_SHA384   0x20000 /* FILS with SHA384 key derivation */
 #define WPA2_AUTH_IS_FILS(auth) ( (auth) & (WPA2_AUTH_FILS_SHA256 | WPA2_AUTH_FILS_SHA384) )
+#define WPA3_AUTH_1X_SHA256     0x1000000 /* WPA3 1x with SHA256 key derivation */
 #define WPA3_AUTH_SAE_PSK       0x40000 /* SAE authentication with SHA-256 */
 #define WPA3_AUTH_SAE_FBT       0x80000 /* FT authentication over SAE */
 #define WPA3_AUTH_1X_SUITE_B_SHA384 0x400000 /* Suite B-192 SHA384 */
@@ -1223,6 +1224,9 @@ typedef struct eventmsgs_ext
 #define IOVAR_STR_KEEPALIVE_CONFIG       "keep_alive"
 #define IOVAR_STR_MBO                    "mbo"
 #define IOVAR_STR_ICMP_ECHO_REQ          "icmp_echo_req"
+#define IOVAR_STR_ASSOC_INFO             "assoc_info"
+#define IOVAR_STR_ASSOC_REQ_IES          "assoc_req_ies"
+#define IOVAR_STR_ASSOC_RESP_IES         "assoc_resp_ies"
 
 /* This value derived from the above strings, which appear maxed out in the 20s */
 #define IOVAR_NAME_STR_MAX_SIZE          32

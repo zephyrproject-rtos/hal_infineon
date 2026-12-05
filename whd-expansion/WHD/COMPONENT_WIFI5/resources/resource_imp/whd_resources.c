@@ -21,7 +21,6 @@
 #ifndef WHD_FREERTOS
 #include "cy_utils.h"
 #endif  /* WHD_FREERTOS */
-#include "cmsis_compiler.h"
 #include "resources.h"
 #if !defined(NO_CLM_BLOB_FILE)
 #include "clm_resources.h"

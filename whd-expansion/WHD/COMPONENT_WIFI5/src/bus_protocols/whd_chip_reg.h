@@ -101,10 +101,13 @@ enum ds1_ctrl_status
 #define SOCSRAM_BANKX_PDA(wd)    ( (uint32_t)(GET_C_VAR(wd, SOCSRAM_BASE_ADDRESS) + 0x44) )
 
 /* PMU core registers */
-#define RETENTION_CTL(wd)       ( (uint32_t)(GET_C_VAR(wd, PMU_BASE_ADDRESS) + 0x670) )
-#define PMU_WATCHDOG(wd)        ( (uint32_t)(GET_C_VAR(wd, PMU_BASE_ADDRESS) + 0x634) )
-#define RCTL_MACPHY_DISABLE     ( (uint32_t)(1 << 26) )
-#define RCTL_LOGIC_DISABLE      ( (uint32_t)(1 << 27) )
+#define PMU_CHIPCONTROL_ADDR(wd) ( (uint32_t)(GET_C_VAR(wd, PMU_BASE_ADDRESS) + 0x650) )
+#define PMU_CHIPCONTROL_DATA(wd) ( (uint32_t)(GET_C_VAR(wd, PMU_BASE_ADDRESS) + 0x654) )
+#define PMU_CC3_SR_ENABLE        ( (uint32_t)(1 << 2) )
+#define RETENTION_CTL(wd)        ( (uint32_t)(GET_C_VAR(wd, PMU_BASE_ADDRESS) + 0x670) )
+#define PMU_WATCHDOG(wd)         ( (uint32_t)(GET_C_VAR(wd, PMU_BASE_ADDRESS) + 0x634) )
+#define RCTL_MACPHY_DISABLE      ( (uint32_t)(1 << 26) )
+#define RCTL_LOGIC_DISABLE       ( (uint32_t)(1 << 27) )
 
 #ifdef __cplusplus
 } /* extern "C" */

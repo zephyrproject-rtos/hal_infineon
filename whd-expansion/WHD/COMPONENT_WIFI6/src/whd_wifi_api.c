@@ -106,8 +106,6 @@
 #define EVTLOG_PRINT_ONLY_MODE          0x40
 #define EVTLOG_LOG_ONLY_MODE            0x80
 
-#define WL_ASSOC_INFO_MAX               512
-#define WL_EXTRA_BUF_MAX                2048
 
 /** Buffer length check for ulp statistics
  *
@@ -492,63 +490,6 @@ whd_result_t whd_get_bt_info(whd_driver_t whd_driver, whd_bt_info_t bt_info)
         bt_info->wlan_buf_addr = addr;
     }
     return WHD_SUCCESS;
-}
-
-whd_result_t whd_get_assoc_ie_info(whd_interface_t ifp, whd_assoc_info_t *whd_assoc_info)
-{
-    whd_result_t result;
-    wl_assoc_info_t assoc_info;
-    uint8_t *extra_buf;
-
-    CHECK_IFP_NULL(ifp);
-
-    extra_buf = (uint8_t *)whd_mem_malloc(WL_EXTRA_BUF_MAX);
-    if (!extra_buf)
-        return WHD_BUFFER_ALLOC_FAIL;
-
-    whd_mem_memset(extra_buf, 0, WL_EXTRA_BUF_MAX);
-    result = whd_wifi_get_iovar_buffer(ifp, IOVAR_STR_ASSOC_INFO, extra_buf, WL_EXTRA_BUF_MAX);
-    if (result != WHD_SUCCESS)
-        goto out;
-
-    whd_mem_memcpy(&assoc_info, extra_buf, sizeof(wl_assoc_info_t));
-    assoc_info.req_len = dtoh32(assoc_info.req_len);
-    assoc_info.resp_len = dtoh32(assoc_info.resp_len);
-    assoc_info.flags = dtoh32(assoc_info.flags);
-
-    if (assoc_info.req_len) {
-        whd_mem_memset(extra_buf, 0, WL_EXTRA_BUF_MAX);
-
-        result = whd_wifi_get_iovar_buffer(ifp, IOVAR_STR_ASSOC_REQ_IES, extra_buf, WL_ASSOC_INFO_MAX);
-        if (result != WHD_SUCCESS)
-            goto out;
-
-        whd_assoc_info->req_ies_len = assoc_info.req_len - sizeof(struct wl_dot11_assoc_req);
-        if (assoc_info.flags & WLC_ASSOC_REQ_IS_REASSOC)
-            whd_assoc_info->req_ies_len -= WHD_ETHER_ADDR_LEN;
-        whd_mem_memcpy(whd_assoc_info->req_ies, extra_buf, whd_assoc_info->req_ies_len);
-    } else {
-        whd_assoc_info->req_ies_len = 0;
-    }
-
-    if (assoc_info.resp_len) {
-        whd_mem_memset(extra_buf, 0, WL_EXTRA_BUF_MAX);
-
-        result = whd_wifi_get_iovar_buffer(ifp, IOVAR_STR_ASSOC_RESP_IES, extra_buf, WL_ASSOC_INFO_MAX);
-        if (result != WHD_SUCCESS)
-            goto out;
-
-        whd_assoc_info->resp_ies_len = assoc_info.resp_len - sizeof(struct wl_dot11_assoc_resp);
-        whd_mem_memcpy(whd_assoc_info->resp_ies, extra_buf, whd_assoc_info->resp_ies_len);
-    } else {
-        whd_assoc_info->resp_ies_len = 0;
-    }
-
-out:
-    if (extra_buf)
-        whd_mem_free(extra_buf);
-
-    return result;
 }
 
 whd_bool_t whd_wifi_platform_supports_triband(whd_interface_t ifp)
@@ -1712,6 +1653,7 @@ whd_result_t whd_set_wsec_info_algos(whd_interface_t ifp, uint32_t algos, uint32
         uint8_t  *buf;
         whd_buffer_t buffer;
 
+        CHECK_IFP_NULL(ifp);
         whd_driver = ifp->whd_driver;
         CHECK_DRIVER_NULL(whd_driver);
         tlv_data_len = sizeof(tlv_data);
@@ -1720,12 +1662,15 @@ whd_result_t whd_set_wsec_info_algos(whd_interface_t ifp, uint32_t algos, uint32
 
         buf = whd_proto_get_iovar_buffer(whd_driver, &buffer, param_len, IOVAR_STR_WSEC_INFO);
         CHECK_IOCTL_BUFFER(buf);
+        whd_mem_memset(buf, 0, param_len);
 
         wsec_info = (wl_wsec_info_t *)buf;
         wsec_info->version = WL_WSEC_INFO_VERSION;
+        wsec_info->num_tlvs = 1;
         wsec_info_tlv = (whd_xtlv_t *)(buf + offsetof(struct wl_wsec_info, tlvs));
 
-        wsec_info->num_tlvs++;
+        algos = htod32(algos);
+        mask = htod32(mask);
         whd_mem_memcpy(tlv_data, &algos, sizeof(algos));
         whd_mem_memcpy(tlv_data + sizeof(algos), &mask, sizeof(mask));
 
@@ -5323,7 +5268,7 @@ whd_result_t whd_arp_hostip_list_add(whd_interface_t ifp, uint32_t *host_ipv4_li
     whd_result_t whd_ret = WHD_SUCCESS;
     if (host_ipv4_list == NULL)
     {
-        WPRINT_WHD_ERROR( ("%s() BAD ARGS ifp:%p host_ipv4_list:%u count %d\n", __func__, ifp, (int)host_ipv4_list,
+        WPRINT_WHD_ERROR( ("%s() BAD ARGS ifp:%p host_ipv4_list:%p count %d\n", __func__, ifp, (void *)host_ipv4_list,
                            (int)count) );
         return WHD_BADARG;
     }

@@ -16,6 +16,7 @@
  */
 
 #ifndef PROTO_MSGBUF
+#include <inttypes.h>
 #include <limits.h>
 #include "whd_int.h"
 #include "whd_cdc_bdc.h"
@@ -696,7 +697,7 @@ void whd_process_cdc(whd_driver_t whd_driver, whd_buffer_t buffer)
 void whd_process_bdc(whd_driver_t whd_driver, whd_buffer_t buffer)
 {
     int32_t headers_len_below_payload;
-    uint32_t ip_data_start_add;
+    uintptr_t ip_data_start_add;
     uint32_t bssid_index;
     whd_interface_t ifp;
     whd_result_t result;
@@ -745,10 +746,10 @@ void whd_process_bdc(whd_driver_t whd_driver, whd_buffer_t buffer)
 #endif /* BUS_ENC */
     /* It is preferable to have IP data at address aligned to 4 bytes. IP data startes after ethernet header */
     ip_data_start_add =
-        (uint32_t )whd_buffer_get_current_piece_data_pointer(whd_driver, buffer) + WHD_ETHERNET_SIZE;
+        (uintptr_t)whd_buffer_get_current_piece_data_pointer(whd_driver, buffer) + WHD_ETHERNET_SIZE;
     if ( ( (ip_data_start_add >> 2) << 2 ) != ip_data_start_add )
     {
-        WPRINT_WHD_DATA_LOG( ("IP data not aligned to 4 bytes %lx\n", ip_data_start_add) );
+        WPRINT_WHD_DATA_LOG( ("IP data not aligned to 4 bytes %" PRIxPTR "\n", ip_data_start_add) );
     }
 
     WPRINT_WHD_DATA_LOG( ("Wcd:< Procd pkt 0x%08lX\n", (unsigned long)buffer) );
@@ -779,7 +780,8 @@ void whd_process_bdc_event(whd_driver_t whd_driver, whd_buffer_t buffer, uint16_
     bdc_header_t *bdc_header = (bdc_header_t *)whd_buffer_get_current_piece_data_pointer(whd_driver, buffer);
     uint16_t i;
     uint16_t j;
-    uint32_t datalen, addr;
+    uint32_t datalen;
+    uintptr_t addr;
 
 #ifdef BUS_ENC
     unsigned char tag[16];
@@ -854,7 +856,7 @@ void whd_process_bdc_event(whd_driver_t whd_driver, whd_buffer_t buffer, uint16_
         WPRINT_WHD_ERROR( (
                               "Error - (data length received [%d] > expected data length [%d]). Bus header packet size = [%d]. Ignoring the packet\n",
                               (int)whd_event->datalen,
-                              size - ( (char *)DATA_AFTER_HEADER(event) - (char *)bdc_header ),
+                              (int)(size - ( (char *)DATA_AFTER_HEADER(event) - (char *)bdc_header )),
                               size) );
         result = whd_buffer_release(whd_driver, buffer, WHD_NETWORK_RX);
         if (result != WHD_SUCCESS)
@@ -894,7 +896,7 @@ void whd_process_bdc_event(whd_driver_t whd_driver, whd_buffer_t buffer, uint16_
 
     datalen = whd_event->datalen;
     /* use whd_mem_memcpy to get aligned event message */
-    addr = (uint32_t )DATA_AFTER_HEADER(event);
+    addr = (uintptr_t)DATA_AFTER_HEADER(event);
     if (aligned_event && (addr & ALIGNED_ADDRESS) )
     {
         whd_mem_memcpy(aligned_event, (whd_event_t *)addr, datalen);

@@ -1530,6 +1530,7 @@ whd_result_t whd_set_wsec_info_algos(whd_interface_t ifp, uint32_t algos, uint32
         uint8_t  *buf;
         whd_buffer_t buffer;
 
+        CHECK_IFP_NULL(ifp);
         whd_driver = ifp->whd_driver;
         CHECK_DRIVER_NULL(whd_driver);
         tlv_data_len = sizeof(tlv_data);
@@ -1538,12 +1539,15 @@ whd_result_t whd_set_wsec_info_algos(whd_interface_t ifp, uint32_t algos, uint32
 
         buf = whd_proto_get_iovar_buffer(whd_driver, &buffer, param_len, IOVAR_STR_WSEC_INFO);
         CHECK_IOCTL_BUFFER(buf);
+        whd_mem_memset(buf, 0, param_len);
 
         wsec_info = (wl_wsec_info_t *)buf;
         wsec_info->version = WL_WSEC_INFO_VERSION;
+        wsec_info->num_tlvs = 1;
         wsec_info_tlv = (whd_xtlv_t *)(buf + offsetof(struct wl_wsec_info, tlvs));
 
-        wsec_info->num_tlvs++;
+        algos = htod32(algos);
+        mask = htod32(mask);
         whd_mem_memcpy(tlv_data, &algos, sizeof(algos));
         whd_mem_memcpy(tlv_data + sizeof(algos), &mask, sizeof(mask));
 
@@ -2251,6 +2255,55 @@ whd_result_t whd_wifi_leave(whd_interface_t ifp)
     return WHD_SUCCESS;
 }
 
+static uint16_t whd_read_le16(const uint8_t *buf)
+{
+    return (uint16_t)( (uint16_t)buf[0] | ( (uint16_t)buf[1] << 8 ) );
+}
+
+static whd_bool_t whd_validate_security_ie_lists(const uint8_t *ie_payload, uint8_t ie_len,
+                                                 uint8_t fixed_len, uint16_t *cipher_count_out,
+                                                 const uint8_t **akm_list_out,
+                                                 uint16_t *akm_count_out)
+{
+    uint32_t remaining;
+    uint16_t cipher_count;
+    uint32_t cipher_bytes;
+    uint16_t akm_count;
+    const uint8_t *akm_ptr;
+
+    if ( (ie_payload == NULL) || (ie_len < fixed_len) )
+    {
+        return WHD_FALSE;
+    }
+
+    cipher_count = whd_read_le16(ie_payload + fixed_len - sizeof(uint16_t) );
+    remaining = (uint32_t)ie_len - fixed_len;
+    if (cipher_count > remaining / sizeof(uint32_t) )
+    {
+        return WHD_FALSE;
+    }
+
+    cipher_bytes = (uint32_t)cipher_count * sizeof(uint32_t);
+    remaining -= cipher_bytes;
+    if (remaining < sizeof(uint16_t) )
+    {
+        return WHD_FALSE;
+    }
+
+    akm_ptr = ie_payload + fixed_len + cipher_bytes;
+    akm_count = whd_read_le16(akm_ptr);
+    remaining -= sizeof(uint16_t);
+    if (akm_count > remaining / sizeof(uint32_t) )
+    {
+        return WHD_FALSE;
+    }
+
+    *cipher_count_out = cipher_count;
+    *akm_list_out = akm_ptr + sizeof(uint16_t);
+    *akm_count_out = akm_count;
+    return WHD_TRUE;
+}
+
 /** Handles scan result events
  *
  *  This function receives scan record events, and parses them into a better format, then passes the results
@@ -2277,6 +2330,7 @@ static void *whd_wifi_scan_events_handler(whd_interface_t ifp, const whd_event_h
     uint32_t len;
     uint16_t ie_offset;
     uint32_t bss_info_length;
+    uint32_t result_length;
     country_info_ie_fixed_portion_t *country_info_ie;
     rsn_ie_fixed_portion_t *rsnie;
     wpa_ie_fixed_portion_t *wpaie = NULL;
@@ -2316,8 +2370,26 @@ static void *whd_wifi_scan_events_handler(whd_interface_t ifp, const whd_event_h
         return handler_user_data;
     }
 
+    if ( (event_data == NULL) || (event_header->datalen < sizeof(wl_escan_result_t)) )
+    {
+        return handler_user_data;
+    }
+
     eresult = (wl_escan_result_t *)event_data;
+    result_length = dtoh32(WHD_READ_32(&eresult->buflen) );
+    if ( (result_length < sizeof(wl_escan_result_t)) || (result_length > event_header->datalen) )
+    {
+        return handler_user_data;
+    }
+
     bss_info = &eresult->bss_info[0];
+    bss_info_length = dtoh32(WHD_READ_32(&bss_info->length) );
+    if ( (bss_info_length < sizeof(wl_bss_info_t)) ||
+         (bss_info_length > result_length - WL_ESCAN_RESULTS_FIXED_SIZE) )
+    {
+        return handler_user_data;
+    }
+
     bss_count = dtoh16(eresult->bss_count);
 
     version = dtoh32(WHD_READ_32(&bss_info->version) );
@@ -2337,19 +2409,18 @@ static void *whd_wifi_scan_events_handler(whd_interface_t ifp, const whd_event_h
         return handler_user_data;
     }
 
-    /*
-     * check the SSID length and bssinfo ie offset for buffer overflow
-     */
-    bss_info->ie_offset = dtoh16(bss_info->ie_offset);
-    bss_info->ie_length = dtoh32(bss_info->ie_length);
-    if ( (bss_info->SSID_len > sizeof(bss_info->SSID) ) || (bss_info->ie_offset < sizeof(wl_bss_info_t) ) ||
-         (bss_info->ie_offset > (sizeof(wl_bss_info_t) + bss_info->ie_length) ) )
+    /* Validate the SSID and IE bounds before parsing the BSS. */
+    ie_offset = dtoh16(WHD_READ_16(&bss_info->ie_offset) );
+    len = dtoh32(WHD_READ_32(&bss_info->ie_length) );
+    if ( (bss_info->SSID_len > sizeof(bss_info->SSID)) ||
+         (ie_offset < sizeof(wl_bss_info_t)) || (ie_offset > bss_info_length) ||
+         (len > bss_info_length - ie_offset) )
     {
-        WPRINT_WHD_ERROR( ("Invalid bss length check %s: SSID_len:%d,ie_len:%" PRIu32 ",ie_off:%d\n", __FUNCTION__,
-                           bss_info->SSID_len, bss_info->ie_length, bss_info->ie_offset) );
-        whd_minor_assert(" bss length check failed\n", bss_info->SSID_len != sizeof(bss_info->SSID) );
+        WPRINT_WHD_ERROR( ("Invalid scan result lengths\n") );
         return handler_user_data;
     }
+    bss_info->ie_offset = ie_offset;
+    bss_info->ie_length = len;
 
     /* Safe to access *whd_scan_result_ptr, as whd_scan_result_ptr == NULL case is handled above */
     record = (whd_scan_result_t *)(whd_driver->internal_info.whd_scan_result_ptr);
@@ -2424,20 +2495,9 @@ static void *whd_wifi_scan_events_handler(whd_interface_t ifp, const whd_event_h
      * Some of this section has been copied from the standard broadcom host driver file wl/exe/wlu.c function wl_dump_wpa_rsn_ies
      */
 
-    ie_offset = WHD_READ_16(&bss_info->ie_offset);
     cp = (whd_tlv8_header_t *)( ( (uint8_t *)bss_info ) + ie_offset );
-    len = WHD_READ_32(&bss_info->ie_length);
-    bss_info_length = WHD_READ_32(&bss_info->length);
-
     record->ie_ptr = (uint8_t *)cp;
     record->ie_len = len;
-
-    /* Validate the length of the IE section */
-    if ( (ie_offset > bss_info_length) || (len > bss_info_length - ie_offset) )
-    {
-        whd_minor_assert("Invalid ie length", 1 == 0);
-        return handler_user_data;
-    }
 
     /* Find an RSN IE (Robust-Security-Network Information-Element) */
     rsnie = (rsn_ie_fixed_portion_t *)whd_parse_dot11_tlvs(cp, len, DOT11_IE_ID_RSN);
@@ -2459,123 +2519,129 @@ static void *whd_wifi_scan_events_handler(whd_interface_t ifp, const whd_event_h
 
     temp16 = WHD_READ_16(&bss_info->capability);
 
-    /* Check if AP is configured for RSN */
-    if ( (rsnie != NULL) &&
-         (rsnie->tlv_header.length >= RSN_IE_MINIMUM_LENGTH + rsnie->pairwise_suite_count * sizeof(uint32_t) ) )
     {
-        uint16_t a;
-        uint32_t group_key_suite;
-        akm_suite_portion_t *akm_suites;
-        DISABLE_COMPILER_WARNING(diag_suppress = Pa039)
-        akm_suites = (akm_suite_portion_t *)&(rsnie->pairwise_suite_list[rsnie->pairwise_suite_count]);
-        ENABLE_COMPILER_WARNING(diag_suppress = Pa039)
-        for (a = 0; a < akm_suites->akm_suite_count; ++a)
-        {
-            uint32_t akm_suite_list_item = ntoh32(akm_suites->akm_suite_list[a]) & 0xFF;
-            if (akm_suite_list_item == (uint32_t)WHD_AKM_PSK)
-            {
-                record->security |= WPA2_SECURITY;
-            }
-            if (akm_suite_list_item == (uint32_t)WHD_AKM_PSK_SHA256)
-            {
-                record->security |= WPA2_SECURITY;
-                record->security |= WPA2_SHA256_SECURITY;
-            }
-            if (akm_suite_list_item == (uint32_t)WHD_AKM_SAE_SHA256)
-            {
-                record->security |= WPA3_SECURITY;
-            }
-            if (akm_suite_list_item == (uint32_t)WHD_AKM_8021X)
-            {
-                record->security |= WPA2_SECURITY;
-                record->security |= ENTERPRISE_ENABLED;
-            }
-            if (akm_suite_list_item == (uint32_t)WHD_AKM_FT_8021X)
-            {
-                record->security |= WPA2_SECURITY;
-                record->security |= FBT_ENABLED;
-                record->security |= ENTERPRISE_ENABLED;
-            }
-            if (akm_suite_list_item == (uint32_t)WHD_AKM_FT_PSK)
-            {
-                record->security |= WPA2_SECURITY;
-                record->security |= FBT_ENABLED;
-            }
-        }
+        const uint8_t *rsn_payload = (rsnie != NULL) ? ( (const uint8_t *)rsnie + sizeof(whd_tlv8_header_t) ) : NULL;
+        const uint8_t *wpa_payload = (wpaie != NULL) ? ( (const uint8_t *)wpaie + sizeof(whd_tlv8_header_t) ) : NULL;
+        uint16_t suite_count = 0;
+        const uint8_t *akm_list = NULL;
+        uint16_t akm_count = 0;
 
-        group_key_suite = ntoh32(rsnie->group_key_suite) & 0xFF;
-        /* Check the RSN contents to see if there are any references to TKIP cipher (2) in the group key or pairwise keys, */
-        /* If so it must be mixed mode. */
-        if (group_key_suite == (uint32_t)WHD_CIPHER_TKIP)
+        /* Check if AP is configured for RSN */
+        if ( (rsnie != NULL) &&
+             whd_validate_security_ie_lists(rsn_payload, rsnie->tlv_header.length, RSN_IE_MINIMUM_LENGTH,
+                                            &suite_count, &akm_list, &akm_count) )
         {
-            record->security |= TKIP_ENABLED;
-        }
-        if (group_key_suite == (uint32_t)WHD_CIPHER_CCMP_128)
-        {
-            record->security |= AES_ENABLED;
-        }
+            uint16_t a;
+            uint32_t group_key_suite;
+            const uint8_t *pairwise_list = rsn_payload + RSN_IE_MINIMUM_LENGTH;
 
-        for (a = 0; a < rsnie->pairwise_suite_count; ++a)
-        {
-            uint32_t pairwise_suite_list_item = ntoh32(rsnie->pairwise_suite_list[a]) & 0xFF;
-            if (pairwise_suite_list_item == (uint32_t)WHD_CIPHER_TKIP)
+            for (a = 0; a < akm_count; ++a)
+            {
+                uint32_t akm_suite_list_item = akm_list[(size_t)a * sizeof(uint32_t) + 3];
+                if (akm_suite_list_item == (uint32_t)WHD_AKM_PSK)
+                {
+                    record->security |= WPA2_SECURITY;
+                }
+                if (akm_suite_list_item == (uint32_t)WHD_AKM_PSK_SHA256)
+                {
+                    record->security |= WPA2_SECURITY;
+                    record->security |= WPA2_SHA256_SECURITY;
+                }
+                if (akm_suite_list_item == (uint32_t)WHD_AKM_SAE_SHA256)
+                {
+                    record->security |= WPA3_SECURITY;
+                }
+                if (akm_suite_list_item == (uint32_t)WHD_AKM_8021X)
+                {
+                    record->security |= WPA2_SECURITY;
+                    record->security |= ENTERPRISE_ENABLED;
+                }
+                if (akm_suite_list_item == (uint32_t)WHD_AKM_FT_8021X)
+                {
+                    record->security |= WPA2_SECURITY;
+                    record->security |= FBT_ENABLED;
+                    record->security |= ENTERPRISE_ENABLED;
+                }
+                if (akm_suite_list_item == (uint32_t)WHD_AKM_FT_PSK)
+                {
+                    record->security |= WPA2_SECURITY;
+                    record->security |= FBT_ENABLED;
+                }
+            }
+
+            group_key_suite = rsn_payload[5];
+            /* Check the RSN contents to see if there are any references to TKIP cipher (2) in the group key or pairwise keys, */
+            /* If so it must be mixed mode. */
+            if (group_key_suite == (uint32_t)WHD_CIPHER_TKIP)
             {
                 record->security |= TKIP_ENABLED;
             }
-
-            if (pairwise_suite_list_item == (uint32_t)WHD_CIPHER_CCMP_128)
+            if (group_key_suite == (uint32_t)WHD_CIPHER_CCMP_128)
             {
                 record->security |= AES_ENABLED;
             }
-        }
-    }
-    /* Check if AP is configured for WPA */
-    else if ( (wpaie != NULL) &&
-              (wpaie->vendor_specific_header.tlv_header.length >=
-               WPA_IE_MINIMUM_LENGTH + wpaie->unicast_suite_count * sizeof(uint32_t) ) )
-    {
-        uint16_t a;
-        uint32_t group_key_suite;
-        akm_suite_portion_t *akm_suites;
 
-        record->security = (whd_security_t)WPA_SECURITY;
-        group_key_suite = ntoh32(wpaie->multicast_suite) & 0xFF;
-        if (group_key_suite == (uint32_t)WHD_CIPHER_TKIP)
-        {
-            record->security |= TKIP_ENABLED;
-        }
-        if (group_key_suite == (uint32_t)WHD_CIPHER_CCMP_128)
-        {
-            record->security |= AES_ENABLED;
-        }
-
-        akm_suites = (akm_suite_portion_t *)&(wpaie->unicast_suite_list[wpaie->unicast_suite_count]);
-        for (a = 0; a < akm_suites->akm_suite_count; ++a)
-        {
-            uint32_t akm_suite_list_item = ntoh32(akm_suites->akm_suite_list[a]) & 0xFF;
-            if (akm_suite_list_item == (uint32_t)WHD_AKM_8021X)
+            for (a = 0; a < suite_count; ++a)
             {
-                record->security |= ENTERPRISE_ENABLED;
+                uint32_t pairwise_suite_list_item = pairwise_list[(size_t)a * sizeof(uint32_t) + 3];
+                if (pairwise_suite_list_item == (uint32_t)WHD_CIPHER_TKIP)
+                {
+                    record->security |= TKIP_ENABLED;
+                }
+
+                if (pairwise_suite_list_item == (uint32_t)WHD_CIPHER_CCMP_128)
+                {
+                    record->security |= AES_ENABLED;
+                }
             }
         }
-
-        for (a = 0; a < wpaie->unicast_suite_count; ++a)
+        /* Check if AP is configured for WPA */
+        else if ( (wpaie != NULL) &&
+                  whd_validate_security_ie_lists(wpa_payload, wpaie->vendor_specific_header.tlv_header.length,
+                                                 WPA_IE_MINIMUM_LENGTH, &suite_count, &akm_list, &akm_count) )
         {
-            if (wpaie->unicast_suite_list[a][3] == (uint32_t)WHD_CIPHER_CCMP_128)
+            uint16_t a;
+            uint32_t group_key_suite;
+            const uint8_t *unicast_list = wpa_payload + WPA_IE_MINIMUM_LENGTH;
+
+            record->security = (whd_security_t)WPA_SECURITY;
+            group_key_suite = wpa_payload[9];
+            if (group_key_suite == (uint32_t)WHD_CIPHER_TKIP)
+            {
+                record->security |= TKIP_ENABLED;
+            }
+            if (group_key_suite == (uint32_t)WHD_CIPHER_CCMP_128)
             {
                 record->security |= AES_ENABLED;
             }
+
+            for (a = 0; a < akm_count; ++a)
+            {
+                uint32_t akm_suite_list_item = akm_list[(size_t)a * sizeof(uint32_t) + 3];
+                if (akm_suite_list_item == (uint32_t)WHD_AKM_8021X)
+                {
+                    record->security |= ENTERPRISE_ENABLED;
+                }
+            }
+
+            for (a = 0; a < suite_count; ++a)
+            {
+                if (unicast_list[(size_t)a * sizeof(uint32_t) + 3] == (uint32_t)WHD_CIPHER_CCMP_128)
+                {
+                    record->security |= AES_ENABLED;
+                }
+            }
         }
-    }
-    /* Check if AP is configured for WEP, that is, if the capabilities field indicates privacy, then security supports WEP */
-    else if ( (temp16 & DOT11_CAP_PRIVACY) != 0 )
-    {
-        record->security = WHD_SECURITY_WEP_PSK;
-    }
-    else
-    {
-        /* Otherwise no security */
-        record->security = WHD_SECURITY_OPEN;
+        /* Check if AP is configured for WEP, that is, if the capabilities field indicates privacy, then security supports WEP */
+        else if ( (temp16 & DOT11_CAP_PRIVACY) != 0 )
+        {
+            record->security = WHD_SECURITY_WEP_PSK;
+        }
+        else
+        {
+            /* Otherwise no security */
+            record->security = WHD_SECURITY_OPEN;
+        }
     }
 
     /* Find a RSNX IE */
@@ -2649,6 +2715,11 @@ static void *whd_wifi_scan_events_handler(whd_interface_t ifp, const whd_event_h
     record->band = (CHSPEC_IS2G(chanspec) ? WHD_802_11_BAND_2_4GHZ :
                     (CHSPEC_IS5G(chanspec) ? WHD_802_11_BAND_5GHZ : WHD_802_11_BAND_6GHZ) );
 
+    whd_mem_memcpy(&record->bss_info, bss_info, sizeof(record->bss_info));
+    if (!bss_info->n_cap)
+    {
+        record->bss_info.ctl_ch = (uint8_t)record->channel;
+    }
     whd_driver->internal_info.scan_result_callback(&whd_driver->internal_info.whd_scan_result_ptr, handler_user_data,
                                                    WHD_SCAN_INCOMPLETE);
 
@@ -4902,7 +4973,7 @@ whd_result_t whd_arp_hostip_list_add(whd_interface_t ifp, uint32_t *host_ipv4_li
     whd_result_t whd_ret = WHD_SUCCESS;
     if (host_ipv4_list == NULL)
     {
-        WPRINT_WHD_ERROR( ("%s() BAD ARGS ifp:%p host_ipv4_list:%u count %d\n", __func__, ifp, (int)host_ipv4_list,
+        WPRINT_WHD_ERROR( ("%s() BAD ARGS ifp:%p host_ipv4_list:%p count %d\n", __func__, ifp, (void *)host_ipv4_list,
                            (int)count) );
         return WHD_BADARG;
     }
