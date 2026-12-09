@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026 Infineon Technologies AG,
+# SPDX-FileCopyrightText: or an affiliate of Infineon Technologies AG. All rights reserved.
+#
+# SPDX-License-Identifier: Apache-2.0
+#
+# REUSE Specification 3.3 annotations for binary blobs.
+# https://reuse.software/spec-3.3/
+#
+# Blobs fetched by west into zephyr/blobs/ cannot carry SPDX tags in the
+# file, so their license and copyright data lives here for SBOM tools.
+#
+# CI requires every blob that a pull request adds or changes in
+# zephyr/module.yml to be covered by an annotation below that gives both a
+# license identifier and copyright text, as in the example. The full text of
+# each license must be under LICENSES/<id>.txt, and the blob's license-path
+# in zephyr/module.yml must point at that file.
+#
+# Paths are relative to the repository root. "*" matches anything except
+# "/", and "**" matches anything including "/". When several annotations
+# match a file, the last one wins.
+#
+# Example:
+#
+# [[annotations]]
+# path = [
+#   "zephyr/blobs/img/example/**",
+# ]
+# SPDX-FileCopyrightText = "Copyright (c) Infineon Technologies AG"
+# SPDX-License-Identifier = "Apache-2.0"
+
+version = 1
