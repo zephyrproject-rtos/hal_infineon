@@ -1,0 +1,24 @@
+{
+    "core": {
+        "name": "mtb-dsl-psb3xxx",
+        "id": "5f76de82-cb9c-540f-b026-b817ee5c0801",
+        "version": "1.1.0.365"
+    },
+    "configurator_support": true,
+    "opt": {
+        "documentation": [
+            {
+                "location": "docs/api_reference_manual.html",
+                "path": [
+                    "Reference Guides",
+                    "PSB3XXX"
+                ],
+                "title": "Device Support Library API reference manual",
+                "type": "api-guide"
+            }
+        ],
+        "svd": {
+            "COMPONENT_PSB3": "pdl/svd/psb3.svd"
+        }
+    }
+}
