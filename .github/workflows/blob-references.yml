@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   check-blob-references:
-    name: Check blob urls are Infineon hosted and commit pinned
+    name: Check blob hosting, commit pinning and SPDX license data
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
