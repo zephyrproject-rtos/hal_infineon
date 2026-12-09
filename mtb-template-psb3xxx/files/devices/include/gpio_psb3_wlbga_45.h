@@ -1,0 +1,315 @@
+/***************************************************************************//**
+* PSB3 device GPIO header for WLBGA-45 package
+*
+********************************************************************************
+* \copyright
+* (c) 2016-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
+* SPDX-License-Identifier: Apache-2.0
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*     http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*******************************************************************************/
+
+#ifndef _GPIO_PSB3_WLBGA_45_H_
+#define _GPIO_PSB3_WLBGA_45_H_
+
+#define CY_GPIO_PACKAGE_TYPE_WLBGA
+#define CY_GPIO_PIN_COUNT               45u
+
+/* AMUXBUS Segments */
+enum
+{
+    AMUXBUS_2,
+    AMUXBUS_MAIN,
+    AMUXBUS_TEST,
+};
+
+/* AMUX Splitter Controls */
+typedef enum
+{
+    AMUX_SPLIT_CTL_NONE             = 0x0000u   /* Device doesn't have AMux bus splitter cells */
+} cy_en_amux_split_t;
+
+/* Port List */
+/* PORT 0 */
+#define P0_1_PORT                       GPIO_PRT0
+#define P0_1_PIN                        1u
+#define P0_1_NUM                        1u
+#define P0_2_PORT                       GPIO_PRT0
+#define P0_2_PIN                        2u
+#define P0_2_NUM                        2u
+#define P0_3_PORT                       GPIO_PRT0
+#define P0_3_PIN                        3u
+#define P0_3_NUM                        3u
+
+/* PORT 1 */
+#define P1_0_PORT                       GPIO_PRT1
+#define P1_0_PIN                        0u
+#define P1_0_NUM                        0u
+#define P1_1_PORT                       GPIO_PRT1
+#define P1_1_PIN                        1u
+#define P1_1_NUM                        1u
+#define P1_2_PORT                       GPIO_PRT1
+#define P1_2_PIN                        2u
+#define P1_2_NUM                        2u
+#define P1_3_PORT                       GPIO_PRT1
+#define P1_3_PIN                        3u
+#define P1_3_NUM                        3u
+#define P1_4_PORT                       GPIO_PRT1
+#define P1_4_PIN                        4u
+#define P1_4_NUM                        4u
+#define P1_5_PORT                       GPIO_PRT1
+#define P1_5_PIN                        5u
+#define P1_5_NUM                        5u
+
+/* PORT 3 */
+#define P3_0_PORT                       GPIO_PRT3
+#define P3_0_PIN                        0u
+#define P3_0_NUM                        0u
+#define P3_1_PORT                       GPIO_PRT3
+#define P3_1_PIN                        1u
+#define P3_1_NUM                        1u
+
+/* PORT 5 */
+#define P5_0_PORT                       GPIO_PRT5
+#define P5_0_PIN                        0u
+#define P5_0_NUM                        0u
+#define P5_1_PORT                       GPIO_PRT5
+#define P5_1_PIN                        1u
+#define P5_1_NUM                        1u
+#define P5_2_PORT                       GPIO_PRT5
+#define P5_2_PIN                        2u
+#define P5_2_NUM                        2u
+#define P5_3_PORT                       GPIO_PRT5
+#define P5_3_PIN                        3u
+#define P5_3_NUM                        3u
+#define P5_4_PORT                       GPIO_PRT5
+#define P5_4_PIN                        4u
+#define P5_4_NUM                        4u
+#define P5_4_AMUXSEGMENT                AMUXBUS_MAIN
+#define P5_5_PORT                       GPIO_PRT5
+#define P5_5_PIN                        5u
+#define P5_5_NUM                        5u
+
+/* Analog Connections */
+#define ADFT0_PORT                      5u
+#define ADFT0_PIN                       4u
+#define ADFT1_PORT                      5u
+#define ADFT1_PIN                       5u
+#define ASAR_ASAR_DIVN_AI1_PORT         5u
+#define ASAR_ASAR_DIVN_AI1_PIN          4u
+#define ASAR_ASAR_DIVN_AI2_PORT         5u
+#define ASAR_ASAR_DIVN_AI2_PIN          2u
+#define ASAR_ASAR_DIVN_AI3_PORT         5u
+#define ASAR_ASAR_DIVN_AI3_PIN          0u
+#define ASAR_ASAR_DIVP_AI1_PORT         5u
+#define ASAR_ASAR_DIVP_AI1_PIN          5u
+#define ASAR_ASAR_DIVP_AI2_PORT         5u
+#define ASAR_ASAR_DIVP_AI2_PIN          3u
+#define ASAR_ASAR_DIVP_AI3_PORT         5u
+#define ASAR_ASAR_DIVP_AI3_PIN          1u
+#define SRSS_ADFT_POR_PAD_HV_PORT       1u
+#define SRSS_ADFT_POR_PAD_HV_PIN        5u
+#define SRSS_WCO_IN_PORT                3u
+#define SRSS_WCO_IN_PIN                 0u
+#define SRSS_WCO_OUT_PORT               3u
+#define SRSS_WCO_OUT_PIN                1u
+
+/* HSIOM Connections */
+typedef enum
+{
+    /* Generic HSIOM connections */
+    HSIOM_SEL_GPIO                  =  0,       /* GPIO controls 'out' */
+    HSIOM_SEL_GPIO_DSI              =  1,       /* GPIO controls 'out', DSI controls 'output enable' */
+    HSIOM_SEL_DSI_DSI               =  2,       /* DSI controls 'out' and 'output enable' */
+    HSIOM_SEL_DSI_GPIO              =  3,       /* DSI controls 'out', GPIO controls 'output enable' */
+    HSIOM_SEL_AMUXA                 =  4,       /* Analog mux bus A */
+    HSIOM_SEL_AMUXB                 =  5,       /* Analog mux bus B */
+    HSIOM_SEL_AMUXA_DSI             =  6,       /* Analog mux bus A, DSI control */
+    HSIOM_SEL_AMUXB_DSI             =  7,       /* Analog mux bus B, DSI control */
+    HSIOM_SEL_ACT_0                 =  8,       /* Active functionality 0 */
+    HSIOM_SEL_ACT_1                 =  9,       /* Active functionality 1 */
+    HSIOM_SEL_ACT_2                 = 10,       /* Active functionality 2 */
+    HSIOM_SEL_ACT_3                 = 11,       /* Active functionality 3 */
+    HSIOM_SEL_DS_0                  = 12,       /* DeepSleep functionality 0 */
+    HSIOM_SEL_DS_1                  = 13,       /* DeepSleep functionality 1 */
+    HSIOM_SEL_DS_2                  = 14,       /* DeepSleep functionality 2 */
+    HSIOM_SEL_DS_3                  = 15,       /* DeepSleep functionality 3 */
+    HSIOM_SEL_ACT_4                 = 16,       /* Active functionality 4 */
+    HSIOM_SEL_ACT_5                 = 17,       /* Active functionality 5 */
+    HSIOM_SEL_ACT_6                 = 18,       /* Active functionality 6 */
+    HSIOM_SEL_ACT_7                 = 19,       /* Active functionality 7 */
+    HSIOM_SEL_ACT_8                 = 20,       /* Active functionality 8 */
+    HSIOM_SEL_ACT_9                 = 21,       /* Active functionality 9 */
+    HSIOM_SEL_ACT_10                = 22,       /* Active functionality 10 */
+    HSIOM_SEL_ACT_11                = 23,       /* Active functionality 11 */
+    HSIOM_SEL_ACT_12                = 24,       /* Active functionality 12 */
+    HSIOM_SEL_ACT_13                = 25,       /* Active functionality 13 */
+    HSIOM_SEL_ACT_14                = 26,       /* Active functionality 14 */
+    HSIOM_SEL_ACT_15                = 27,       /* Active functionality 15 */
+    HSIOM_SEL_DS_4                  = 28,       /* DeepSleep functionality 4 */
+    HSIOM_SEL_DS_5                  = 29,       /* DeepSleep functionality 5 */
+    HSIOM_SEL_DS_6                  = 30,       /* DeepSleep functionality 6 */
+    HSIOM_SEL_DS_7                  = 31,       /* DeepSleep functionality 7 */
+
+    /* P0.1 */
+    P0_1_GPIO                       =  0,       /* GPIO controls 'out' */
+    P0_1_TCPWM0_LINE260             = 10,       /* Digital Active - tcpwm[0].line[260]:0 */
+    P0_1_BTSS_GPIO1                 = 11,       /* Digital Active - btss.gpio[1]:0 */
+    P0_1_CANFD0_TTCAN_RX0           = 16,       /* Digital Active - canfd[0].ttcan_rx[0]:1 */
+    P0_1_IOCL_TR_IO_INPUT6          = 19,       /* Digital Active - iocl.tr_io_input[6]:0 */
+    P0_1_DFT_RODIV8K                = 20,       /* Digital Active - dft.ROdiv8k:0 */
+    P0_1_SCB1_UART_RX               = 22,       /* Digital Active - scb[1].uart_rx:0 */
+    P0_1_BTSS_DEBUG0                = 23,       /* Digital Active - btss.debug0:0 */
+    P0_1_BTSS_DEBUG8                = 24,       /* Digital Active - btss.debug8:0 */
+    P0_1_DEBUG600_CLK_SWJ_SWCLK_TCLK = 29,      /* Digital Deep Sleep - debug600.clk_swj_swclk_tclk */
+
+    /* P0.2 */
+    P0_2_GPIO                       =  0,       /* GPIO controls 'out' */
+    P0_2_SRSS0_DDFT_CLK_DIRECT      =  9,       /* Digital Active - srss[0].ddft_clk_direct:0 */
+    P0_2_TCPWM0_LINE_COMPL260       = 10,       /* Digital Active - tcpwm[0].line_compl[260]:0 */
+    P0_2_BTSS_GPIO2                 = 11,       /* Digital Active - btss.gpio[2]:1 */
+    P0_2_BTSS_COEX_TXCONF           = 16,       /* Digital Active - btss.coex_txconf:1 */
+    P0_2_SCB1_I2C_SDA               = 18,       /* Digital Active - scb[1].i2c_sda:0 */
+    P0_2_IOCL_TR_IO_INPUT7          = 19,       /* Digital Active - iocl.tr_io_input[7]:0 */
+    P0_2_BTSS_DEBUG1                = 23,       /* Digital Active - btss.debug1:0 */
+    P0_2_BTSS_DEBUG9                = 24,       /* Digital Active - btss.debug9:0 */
+    P0_2_CANFD0_TTCAN_TX1           = 25,       /* Digital Active - canfd[0].ttcan_tx[1]:2 */
+    P0_2_SCB1_SPI_MISO              = 27,       /* Digital Active - scb[1].spi_miso:0 */
+    P0_2_DEBUG600_SWJ_SWO_TDO       = 29,       /* Digital Deep Sleep - debug600.swj_swo_tdo */
+    P0_2_IOCL_DDFT_PIN0             = 30,       /* Digital Deep Sleep - iocl.ddft_pin[0]:0 */
+
+    /* P0.3 */
+    P0_3_GPIO                       =  0,       /* GPIO controls 'out' */
+    P0_3_TCPWM0_LINE261             = 10,       /* Digital Active - tcpwm[0].line[261]:1 */
+    P0_3_BTSS_GPIO3                 = 11,       /* Digital Active - btss.gpio[3]:1 */
+    P0_3_CANFD0_TTCAN_TX0           = 16,       /* Digital Active - canfd[0].ttcan_tx[0]:1 */
+    P0_3_BTSS_ANTENNA_SWITCH_CTRL3_OUT = 17,    /* Digital Active - btss.antenna_switch_ctrl3_out:2 */
+    P0_3_SCB1_I2C_SCL               = 18,       /* Digital Active - scb[1].i2c_scl:0 */
+    P0_3_IOCL_TR_IO_INPUT3          = 19,       /* Digital Active - iocl.tr_io_input[3]:1 */
+    P0_3_SCB1_UART_TX               = 22,       /* Digital Active - scb[1].uart_tx:0 */
+    P0_3_BTSS_DEBUG2                = 23,       /* Digital Active - btss.debug2:0 */
+    P0_3_BTSS_DEBUG10               = 24,       /* Digital Active - btss.debug10:0 */
+    P0_3_SCB1_SPI_MOSI              = 27,       /* Digital Active - scb[1].spi_mosi:0 */
+    P0_3_DEBUG600_SWJ_SWDIO_TMS     = 29,       /* Digital Deep Sleep - debug600.swj_swdio_tms */
+
+    /* P1.0 */
+    P1_0_GPIO                       =  0,       /* GPIO controls 'out' */
+    P1_0_CANFD0_TTCAN_RX0           = 16,       /* Digital Active - canfd[0].ttcan_rx[0]:2 */
+    P1_0_SCB4_UART_RX               = 20,       /* Digital Active - scb[4].uart_rx:1 */
+    P1_0_DEBUG600_TRACE_DATA2       = 26,       /* Digital Active - debug600.trace_data[2]:0 */
+    P1_0_SMIF_SPIHB_DATA2           = 27,       /* Digital Active - smif.spihb_data2:0 */
+
+    /* P1.1 */
+    P1_1_GPIO                       =  0,       /* GPIO controls 'out' */
+    P1_1_CANFD0_TTCAN_TX0           = 16,       /* Digital Active - canfd[0].ttcan_tx[0]:2 */
+    P1_1_IOCL_TR_IO_INPUT0          = 19,       /* Digital Active - iocl.tr_io_input[0]:1 */
+    P1_1_SCB4_UART_TX               = 20,       /* Digital Active - scb[4].uart_tx:1 */
+    P1_1_SMIF_SPIHB_SELECT0         = 27,       /* Digital Active - smif.spihb_select0:0 */
+    P1_1_DEBUG600_SWJ_SWDOE_TDI     = 29,       /* Digital Deep Sleep - debug600.swj_swdoe_tdi */
+    P1_1_IOCL_DDFT_PIN1             = 30,       /* Digital Deep Sleep - iocl.ddft_pin[1]:0 */
+
+    /* P1.2 */
+    P1_2_GPIO                       =  0,       /* GPIO controls 'out' */
+    P1_2_SCB1_I2C_SDA               = 18,       /* Digital Active - scb[1].i2c_sda:2 */
+    P1_2_IOCL_TR_IO_INPUT1          = 19,       /* Digital Active - iocl.tr_io_input[1]:1 */
+    P1_2_M33SYSCPUSS_FAULT0         = 20,       /* Digital Active - m33syscpuss.fault[0]:1 */
+    P1_2_DEBUG600_TRACE_DATA3       = 26,       /* Digital Active - debug600.trace_data[3]:0 */
+    P1_2_SMIF_SPIHB_DATA3           = 27,       /* Digital Active - smif.spihb_data3:0 */
+
+    /* P1.3 */
+    P1_3_GPIO                       =  0,       /* GPIO controls 'out' */
+    P1_3_SCB1_I2C_SCL               = 18,       /* Digital Active - scb[1].i2c_scl:2 */
+    P1_3_IOCL_TR_IO_INPUT2          = 19,       /* Digital Active - iocl.tr_io_input[2]:1 */
+    P1_3_M33SYSCPUSS_FAULT1         = 20,       /* Digital Active - m33syscpuss.fault[1]:1 */
+    P1_3_SRSS_CLK_EXT               = 21,       /* Digital Active - srss.clk_ext:0 */
+    P1_3_DEBUG600_TRACE_CLOCK       = 26,       /* Digital Active - debug600.trace_clock:0 */
+    P1_3_SMIF_SPIHB_CLK             = 27,       /* Digital Active - smif.spihb_clk:0 */
+
+    /* P1.4 */
+    P1_4_GPIO                       =  0,       /* GPIO controls 'out' */
+    P1_4_TCPWM0_LINE256             = 10,       /* Digital Active - tcpwm[0].line[256]:0 */
+    P1_4_IOCL_TR_IO_OUTPUT0         = 19,       /* Digital Active - iocl.tr_io_output[0]:0 */
+    P1_4_PDM_PDM_DATA1              = 21,       /* Digital Active - pdm.pdm_data[1]:0 */
+    P1_4_DEBUG600_TRACE_DATA1       = 26,       /* Digital Active - debug600.trace_data[1]:0 */
+    P1_4_SMIF_SPIHB_DATA0           = 27,       /* Digital Active - smif.spihb_data0:0 */
+
+    /* P1.5 */
+    P1_5_GPIO                       =  0,       /* GPIO controls 'out' */
+    P1_5_IOCL_TR_IO_OUTPUT1         = 19,       /* Digital Active - iocl.tr_io_output[1]:0 */
+    P1_5_PDM_PDM_CLK1               = 21,       /* Digital Active - pdm.pdm_clk[1]:0 */
+    P1_5_DEBUG600_TRACE_DATA0       = 26,       /* Digital Active - debug600.trace_data[0]:0 */
+    P1_5_SMIF_SPIHB_DATA1           = 27,       /* Digital Active - smif.spihb_data1:0 */
+
+    /* P3.0 */
+    P3_0_GPIO                       =  0,       /* GPIO controls 'out' */
+
+    /* P3.1 */
+    P3_1_GPIO                       =  0,       /* GPIO controls 'out' */
+
+    /* P5.0 */
+    P5_0_GPIO                       =  0,       /* GPIO controls 'out' */
+    P5_0_BTSS_GPIO4                 = 11,       /* Digital Active - btss.gpio[4]:0 */
+    P5_0_BTSS_ANTENNA_SWITCH_CTRL2_OUT = 17,    /* Digital Active - btss.antenna_switch_ctrl2_out:0 */
+    P5_0_PDM_PDM_DATA0              = 21,       /* Digital Active - pdm.pdm_data[0]:1 */
+    P5_0_BTSS_DEBUG6                = 23,       /* Digital Active - btss.debug6:0 */
+    P5_0_BTSS_DEBUG14               = 24,       /* Digital Active - btss.debug14:0 */
+    P5_0_SCB0_SPI_SELECT0           = 27,       /* Digital Active - scb[0].spi_select0:1 */
+    P5_0_DEBUG600_RST_SWJ_TRSTN     = 29,       /* Digital Deep Sleep - debug600.rst_swj_trstn */
+
+    /* P5.1 */
+    P5_1_GPIO                       =  0,       /* GPIO controls 'out' */
+    P5_1_TCPWM0_LINE_COMPL261       = 10,       /* Digital Active - tcpwm[0].line_compl[261]:0 */
+    P5_1_IOCL_TR_IO_INPUT4          = 19,       /* Digital Active - iocl.tr_io_input[4]:0 */
+    P5_1_SCB4_UART_RX               = 20,       /* Digital Active - scb[4].uart_rx:0 */
+    P5_1_CANFD0_TTCAN_TX1           = 25,       /* Digital Active - canfd[0].ttcan_tx[1]:1 */
+    P5_1_SCB3_SPI_MISO              = 27,       /* Digital Active - scb[3].spi_miso:1 */
+
+    /* P5.2 */
+    P5_2_GPIO                       =  0,       /* GPIO controls 'out' */
+    P5_2_IOCL_TR_IO_INPUT5          = 19,       /* Digital Active - iocl.tr_io_input[5]:0 */
+    P5_2_SCB4_UART_TX               = 20,       /* Digital Active - scb[4].uart_tx:0 */
+    P5_2_CANFD0_TTCAN_RX1           = 25,       /* Digital Active - canfd[0].ttcan_rx[1]:1 */
+    P5_2_BTSS_DBGSPI_CLK            = 26,       /* Digital Active - btss.dbgspi_clk:0 */
+    P5_2_SCB3_SPI_MOSI              = 27,       /* Digital Active - scb[3].spi_mosi:1 */
+
+    /* P5.3 */
+    P5_3_GPIO                       =  0,       /* GPIO controls 'out' */
+    P5_3_TCPWM0_LINE_COMPL0         = 10,       /* Digital Active - tcpwm[0].line_compl[0]:1 */
+    P5_3_IOCL_TR_IO_INPUT1          = 19,       /* Digital Active - iocl.tr_io_input[1]:0 */
+    P5_3_BTSS_DBGSPI_DATA           = 26,       /* Digital Active - btss.dbgspi_data:0 */
+    P5_3_SMIF_SPIHB_SELECT1         = 27,       /* Digital Active - smif.spihb_select1:0 */
+
+    /* P5.4 */
+    P5_4_GPIO                       =  0,       /* GPIO controls 'out' */
+    P5_4_BTSS_COEX_RF_ACTIVE        = 16,       /* Digital Active - btss.coex_rf_active:0 */
+    P5_4_BTSS_CM33_TCK              = 17,       /* Digital Active - btss.cm33_tck:0 */
+    P5_4_IOCL_TR_IO_INPUT2          = 19,       /* Digital Active - iocl.tr_io_input[2]:0 */
+    P5_4_SCB4_UART_CTS              = 20,       /* Digital Active - scb[4].uart_cts:0 */
+    P5_4_SCB3_SPI_CLK               = 27,       /* Digital Active - scb[3].spi_clk:1 */
+
+    /* P5.5 */
+    P5_5_GPIO                       =  0,       /* GPIO controls 'out' */
+    P5_5_TCPWM0_LINE261             = 10,       /* Digital Active - tcpwm[0].line[261]:0 */
+    P5_5_BTSS_COEX_STATUS           = 16,       /* Digital Active - btss.coex_status:1 */
+    P5_5_BTSS_CM33_SWD              = 17,       /* Digital Active - btss.cm33_swd:0 */
+    P5_5_IOCL_TR_IO_INPUT3          = 19,       /* Digital Active - iocl.tr_io_input[3]:0 */
+    P5_5_SCB4_UART_RTS              = 20,       /* Digital Active - scb[4].uart_rts:0 */
+    P5_5_M33SYSCPUSS_FAULT2         = 25,       /* Digital Active - m33syscpuss.fault[2]:0 */
+    P5_5_SCB3_SPI_SELECT0           = 27        /* Digital Active - scb[3].spi_select0:1 */
+} en_hsiom_sel_t;
+
+#endif /* _GPIO_PSB3_WLBGA_45_H_ */
+
+
+/* [] END OF FILE */
