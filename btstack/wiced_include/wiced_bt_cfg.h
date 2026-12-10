@@ -1,5 +1,5 @@
 /*
- * Copyright 2016-2023, Cypress Semiconductor Corporation or
+ * Copyright 2016-2026, Cypress Semiconductor Corporation or
  * an affiliate of Cypress Semiconductor Corporation.  All rights reserved.
  *
  * This software, including source code, documentation and related
@@ -35,7 +35,8 @@
  * Runtime Bluetooth configuration parameters
  *
  */
-#pragma once
+#ifndef WICED_BT_CFG_H
+#define WICED_BT_CFG_H
 
 #include "wiced_data_types.h"
 #include "wiced_bt_types.h"
@@ -49,7 +50,7 @@ extern "C" {
  * @addtogroup  wiced_bt_cfg Bluetooth Stack Initialize & Configuration
  *
  *
- * This section describes API and Data structures required to initialize and configure the BT-Stack.
+ * This section describes API and Data structures required to initialize and configure the Bluetooth-Stack.
  *
  * @{
  */
@@ -64,36 +65,36 @@ extern "C" {
  *
  * Bluetooth Configuration Default Values
  *
- * @note These are typical values for config parameters used for some common BLE, BR/EDR use cases.
+ * @note These are typical values for config parameters used for some common LE, BR/EDR use cases.
  */
-#define WICED_BT_CFG_DEFAULT_INQUIRY_SCAN_INTERVAL                  0x0800      /**< Inquiry scan interval (in slots (1 slot = 0.625 ms)) */
-#define WICED_BT_CFG_DEFAULT_INQUIRY_SCAN_WINDOW                    0x0012      /**< Inquiry scan window (in slots (1 slot = 0.625 ms)) */
-#define WICED_BT_CFG_DEFAULT_PAGE_SCAN_INTERVAL                     0x0800      /**< Page scan interval (in slots (1 slot = 0.625 ms)) */
-#define WICED_BT_CFG_DEFAULT_PAGE_SCAN_WINDOW                       0x0012      /**< Page scan window (in slots (1 slot = 0.625 ms)) */
-#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_SCAN_INTERVAL                96          /**< High duty scan interval (in slots (1 slot = 0.625 ms)) */
-#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_SCAN_WINDOW                  48          /**< High duty scan window (in slots (1 slot = 0.625 ms)) */
-#define WICED_BT_CFG_DEFAULT_LOW_DUTY_SCAN_INTERVAL                 2048        /**< Low duty scan interval (in slots (1 slot = 0.625 ms)) */
-#define WICED_BT_CFG_DEFAULT_LOW_DUTY_SCAN_WINDOW                   18          /**< Low duty scan window (in slots (1 slot = 0.625 ms)) */
-#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_CONN_SCAN_INTERVAL           96          /**< High duty cycle connection scan interval (in slots (1 slot = 0.625 ms)) */
-#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_CONN_SCAN_WINDOW             48          /**< High duty cycle connection scan window (in slots (1 slot = 0.625 ms)) */
-#define WICED_BT_CFG_DEFAULT_LOW_DUTY_CONN_SCAN_INTERVAL            2048        /**< Low duty cycle connection scan interval (in slots (1 slot = 0.625 ms)) */
-#define WICED_BT_CFG_DEFAULT_LOW_DUTY_CONN_SCAN_WINDOW              18          /**< Low duty cycle connection scan window (in slots (1 slot = 0.625 ms)) */
-#define WICED_BT_CFG_DEFAULT_CONN_MIN_INTERVAL                      80          /**< Minimum connection event interval ( in 1.25 msec) */
-#define WICED_BT_CFG_DEFAULT_CONN_MAX_INTERVAL                      80          /**< Maximum connection event interval ( in 1.25 msec) */
-#define WICED_BT_CFG_DEFAULT_CONN_LATENCY                           0           /**< Connection latency (in number of LL connection events) */
-#define WICED_BT_CFG_DEFAULT_CONN_SUPERVISION_TIMEOUT               700         /**< Connection link supervision timeout (in 10 msec) */
+#define WICED_BT_CFG_DEFAULT_INQUIRY_SCAN_INTERVAL                  0x0800U      /**< Inquiry scan interval (in slots (1 slot = 0.625 ms)) */
+#define WICED_BT_CFG_DEFAULT_INQUIRY_SCAN_WINDOW                    0x0012U      /**< Inquiry scan window (in slots (1 slot = 0.625 ms)) */
+#define WICED_BT_CFG_DEFAULT_PAGE_SCAN_INTERVAL                     0x0800U      /**< Page scan interval (in slots (1 slot = 0.625 ms)) */
+#define WICED_BT_CFG_DEFAULT_PAGE_SCAN_WINDOW                       0x0012U      /**< Page scan window (in slots (1 slot = 0.625 ms)) */
+#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_SCAN_INTERVAL                96U          /**< High duty scan interval (in slots (1 slot = 0.625 ms)) */
+#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_SCAN_WINDOW                  48U          /**< High duty scan window (in slots (1 slot = 0.625 ms)) */
+#define WICED_BT_CFG_DEFAULT_LOW_DUTY_SCAN_INTERVAL                 2048U        /**< Low duty scan interval (in slots (1 slot = 0.625 ms)) */
+#define WICED_BT_CFG_DEFAULT_LOW_DUTY_SCAN_WINDOW                   18U          /**< Low duty scan window (in slots (1 slot = 0.625 ms)) */
+#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_CONN_SCAN_INTERVAL           96U          /**< High duty cycle connection scan interval (in slots (1 slot = 0.625 ms)) */
+#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_CONN_SCAN_WINDOW             48U          /**< High duty cycle connection scan window (in slots (1 slot = 0.625 ms)) */
+#define WICED_BT_CFG_DEFAULT_LOW_DUTY_CONN_SCAN_INTERVAL            2048U        /**< Low duty cycle connection scan interval (in slots (1 slot = 0.625 ms)) */
+#define WICED_BT_CFG_DEFAULT_LOW_DUTY_CONN_SCAN_WINDOW              18U          /**< Low duty cycle connection scan window (in slots (1 slot = 0.625 ms)) */
+#define WICED_BT_CFG_DEFAULT_CONN_MIN_INTERVAL                      80U          /**< Minimum connection event interval ( in 1.25 msec) */
+#define WICED_BT_CFG_DEFAULT_CONN_MAX_INTERVAL                      80U          /**< Maximum connection event interval ( in 1.25 msec) */
+#define WICED_BT_CFG_DEFAULT_CONN_LATENCY                           0U           /**< Connection latency (in number of LL connection events) */
+#define WICED_BT_CFG_DEFAULT_CONN_SUPERVISION_TIMEOUT               700U         /**< Connection link supervision timeout (in 10 msec) */
 
 /* undirected connectable advertisement high/low duty cycle interval default */
-#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_ADV_MIN_INTERVAL             48          /**< Tgap(adv_fast_interval1) = 48 *0.625  = 30ms*/
-#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_ADV_MAX_INTERVAL             48          /**< Tgap(adv_fast_interval1) = 48 *0.625  = 30ms*/
-#define WICED_BT_CFG_DEFAULT_LOW_DUTY_ADV_MIN_INTERVAL              2048        /**< Tgap(adv_slow_interval) = 2048 * 0.625 = 1.28s */
-#define WICED_BT_CFG_DEFAULT_LOW_DUTY_ADV_MAX_INTERVAL              2048        /**< Tgap(adv_slow_interval) = 2048 * 0.625 = 1.28s */
+#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_ADV_MIN_INTERVAL             48U          /**< Tgap(adv_fast_interval1) = 48 *0.625  = 30ms*/
+#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_ADV_MAX_INTERVAL             48U          /**< Tgap(adv_fast_interval1) = 48 *0.625  = 30ms*/
+#define WICED_BT_CFG_DEFAULT_LOW_DUTY_ADV_MIN_INTERVAL              2048U        /**< Tgap(adv_slow_interval) = 2048 * 0.625 = 1.28s */
+#define WICED_BT_CFG_DEFAULT_LOW_DUTY_ADV_MAX_INTERVAL              2048U        /**< Tgap(adv_slow_interval) = 2048 * 0.625 = 1.28s */
 
 /* non-connectable advertisement high/low duty cycle advertisement interval default */
-#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_NONCONN_ADV_MIN_INTERVAL     160         /**< Tgap(adv_fast_interval2) = 160 * 0.625 = 100 ms */
-#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_NONCONN_ADV_MAX_INTERVAL     160         /**< Tgap(adv_fast_interval2) = 160 * 0.625 = 100 ms */
-#define WICED_BT_CFG_DEFAULT_LOW_DUTY_NONCONN_ADV_MIN_INTERVAL      2048        /**< Tgap(adv_slow_interval) = 2048 * 0.625 = 1.28s */
-#define WICED_BT_CFG_DEFAULT_LOW_DUTY_NONCONN_ADV_MAX_INTERVAL      2048        /**< Tgap(adv_slow_interval) = 2048 * 0.625 = 1.28s */
+#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_NONCONN_ADV_MIN_INTERVAL     160U         /**< Tgap(adv_fast_interval2) = 160 * 0.625 = 100 ms */
+#define WICED_BT_CFG_DEFAULT_HIGH_DUTY_NONCONN_ADV_MAX_INTERVAL     160U         /**< Tgap(adv_fast_interval2) = 160 * 0.625 = 100 ms */
+#define WICED_BT_CFG_DEFAULT_LOW_DUTY_NONCONN_ADV_MIN_INTERVAL      2048U        /**< Tgap(adv_slow_interval) = 2048 * 0.625 = 1.28s */
+#define WICED_BT_CFG_DEFAULT_LOW_DUTY_NONCONN_ADV_MAX_INTERVAL      2048U        /**< Tgap(adv_slow_interval) = 2048 * 0.625 = 1.28s */
 
 /* directed connectable advertisement high/low duty cycle interval default */
 #define WICED_BT_CFG_DEFAULT_HIGH_DUTY_DIRECTED_ADV_MIN_INTERVAL    400        /**< Tgap(dir_conn_adv_int_max) = 400 * 0.625 = 250 ms */
@@ -112,39 +113,36 @@ extern "C" {
  * Wiced_bt core stack configuration
  ****************************************************************************/
 /** Scan modes */
-enum wiced_bt_ble_scan_mode_e
-{
-    BTM_BLE_SCAN_MODE_PASSIVE = 0,  /**< Passive scan mode */
-    BTM_BLE_SCAN_MODE_ACTIVE = 1,   /**< Active scan mode */
-    BTM_BLE_SCAN_MODE_NONE = 0xff   /**< None */
-};
-typedef uint8_t wiced_bt_ble_scan_mode_t;   /**< scan mode (see #wiced_bt_ble_scan_mode_e) */
+#define    BTM_BLE_SCAN_MODE_PASSIVE 0U      /**< Passive scan mode */
+#define    BTM_BLE_SCAN_MODE_ACTIVE  1U      /**< Active scan mode */
+#define    BTM_BLE_SCAN_MODE_NONE    0xffU   /**< None */
+typedef uint8_t wiced_bt_ble_scan_mode_t;    /**< scan mode (see #wiced_bt_ble_scan_mode_e) */
 
 /** Security Service Levels (bit fields) */
 enum wiced_bt_sec_level_e
 {
     /** BTM_SEC_BEST_EFFORT : Recommended choice for most applications, to connect to the widest range of devices.
       * Allows stack to choose the highest level of security possible between the two devices */
-    BTM_SEC_BEST_EFFORT = 1,
+    BTM_SEC_BEST_EFFORT = 1U,
 
     /** BTM_SEC_SC_REQUIRED : Can be set by applications which need to enforce secure connections.
       * Note: If this bit is set, the stack will only allow connections to devices paired using Secure Connections */
-    BTM_SEC_SC_REQUIRED = 2,
+    BTM_SEC_SC_REQUIRED = 2U,
 
     /** BTM_SEC_AUTH_REQUIRED - Can be set by applications which need to enforce Authentication
       * Note: If this bit is set, the stack will only allow connections to devices paired using authentication */
-    BTM_SEC_AUTH_REQUIRED = 4,
+    BTM_SEC_AUTH_REQUIRED = 4U,
 
     /** BTM_SEC_SC_AUTH_REQUIRED : Can be set by applications which need to enforce secure connections with MITM protection.
      * Note: If this bit is set, the stack will only allow connections to devices paired using Secure Connections with Man In The Middle (MITM) protection */
-    BTM_SEC_SC_AUTH_REQUIRED = (BTM_SEC_SC_REQUIRED | 4),
+    BTM_SEC_SC_AUTH_REQUIRED = (uint8_t)(BTM_SEC_SC_REQUIRED | 4),
 };
 typedef uint8_t wiced_bt_sec_level_t; /**< Required security level */
 
 /** LE Scan settings */
 typedef struct
 {
-    wiced_bt_ble_scan_mode_t            scan_mode;                          /**< BLE scan mode \ref wiced_bt_ble_scan_mode_t */
+    wiced_bt_ble_scan_mode_t            scan_mode;                          /**< LE scan mode \ref wiced_bt_ble_scan_mode_t */
 
     /* Advertisement scan configuration
     * @note Refer to 7.8.10 LE Set Scan Parameters command
@@ -169,7 +167,7 @@ typedef struct
     uint16_t                            low_duty_conn_duration;             /**< Low duty cycle connection duration in seconds (0 for infinite) */
 
     /* Connection configuration
-    * @note: Refer to description of valid values in the BT SIG Spec Ver 5.2, section 7.8.12 LE Create Connection command
+    * @note: Refer to description of valid values in the Bluetooth SIG Spec Ver 5.2, section 7.8.12 LE Create Connection command
     */
     uint16_t                            conn_min_interval;                  /**< Minimum connection interval (in 1.25 msec) (default: #WICED_BT_CFG_DEFAULT_CONN_MIN_INTERVAL) */
     uint16_t                            conn_max_interval;                  /**< Maximum connection interval (in 1.25 msec) (default: #WICED_BT_CFG_DEFAULT_CONN_MAX_INTERVAL) */
@@ -178,13 +176,10 @@ typedef struct
 } wiced_bt_cfg_ble_scan_settings_t;
 
 /** advertising channel map */
-enum wiced_bt_ble_advert_chnl_map_e
-{
-    BTM_BLE_ADVERT_CHNL_37 = (0x01 << 0),  /**< ADV channel */
-    BTM_BLE_ADVERT_CHNL_38 = (0x01 << 1),  /**< ADV channel */
-    BTM_BLE_ADVERT_CHNL_39 = (0x01 << 2)   /**< ADV channel */
-};
-typedef uint8_t wiced_bt_ble_advert_chnl_map_t;  /**< BLE advertisement channel map (see #wiced_bt_ble_advert_chnl_map_e) */
+#define    BTM_BLE_ADVERT_CHNL_37 0x01U  /**< ADV channel */
+#define    BTM_BLE_ADVERT_CHNL_38 0x02U  /**< ADV channel */
+#define    BTM_BLE_ADVERT_CHNL_39 0x04U  /**< ADV channel */
+typedef uint8_t wiced_bt_ble_advert_chnl_map_t;  /**< LE advertisement channel map (see #wiced_bt_ble_advert_chnl_map_e) */
 
 /** Advertising settings */
 /**
@@ -261,17 +256,6 @@ typedef struct
     uint8_t  max_ports;  /**< Maximum number of simultaneous RFCOMM ports */
 } wiced_bt_cfg_rfcomm_t;
 
-/** Ischoronous Connection configuration settings */
-typedef struct
-{
-    uint16_t max_sdu_size;       /**< Max SDU size */
-    uint8_t channel_count;       /**< maximum number of audio channels per packet (left, right, etc.,) */
-    uint8_t max_cis_conn;        /**< Max Number of CIS connections */
-    uint8_t max_cig_count;       /**< Max Number of CIG connections */
-    uint8_t max_buffers_per_cis; /**< Max Number of buffers per CIS */
-    uint8_t max_big_count;       /**< Max Number of BIG connections */
-} wiced_bt_cfg_isoc_t;
-
 /** BR/EDR configuration settings */
 typedef struct {
     uint8_t                br_max_simultaneous_links; /**< Max number for simultaneous connections for a layer, profile, protocol */
@@ -286,7 +270,7 @@ typedef struct {
     wiced_bt_cfg_avrc_t    avrc_cfg;                  /**< Audio/Video Remote Control configuration */
 }wiced_bt_cfg_br_t;
 
-/** BLE configuration settings */
+/** LE configuration settings */
 typedef struct {
     uint8_t    ble_max_simultaneous_links;   /**< Max number for simultaneous connections for a layer, profile, protocol */
     uint16_t   ble_max_rx_pdu_size;          /**< Maximum size allowed for any received L2CAP PDU
@@ -298,12 +282,12 @@ typedef struct {
 
     uint16_t   rpa_refresh_timeout;          /**< Interval of random address refreshing - secs. The timeout value cannot be more than 1 hr = 3600s
                                               *
-                                              * @note BLE Privacy is disabled if the value is 0.
+                                              * @note LE Privacy is disabled if the value is 0.
                                               */
     uint16_t   host_addr_resolution_db_size; /**< addr resolution db size */
 
-    const wiced_bt_cfg_ble_scan_settings_t   *p_ble_scan_cfg;     /**< BLE scan settings */
-    const wiced_bt_cfg_ble_advert_settings_t *p_ble_advert_cfg;   /**< BLE advertisement settings */
+    const wiced_bt_cfg_ble_scan_settings_t   *p_ble_scan_cfg;     /**< LE scan settings */
+    const wiced_bt_cfg_ble_advert_settings_t *p_ble_advert_cfg;   /**< LE advertisement settings */
     int8_t                                    default_ble_power_level;  /**< Default LE power level, Refer lm_TxPwrTable table for the power range */
 }wiced_bt_cfg_ble_t;
 
@@ -319,18 +303,42 @@ typedef struct
     uint8_t max_app_l2cap_br_edr_ertm_tx_win;   /**< Maximum application ERTM TX Window, BR/EDR only   */
 } wiced_bt_cfg_l2cap_application_t;
 
+/** Isochronous Connection configuration settings
+* @deprecated since version BTSTACK4.0
+*/
+typedef struct
+{
+    uint16_t max_sdu_size;       /**< Max SDU size */
+    uint8_t channel_count;       /**< maximum number of audio channels per packet (left, right, etc.,) */
+    uint8_t max_cis_conn;        /**< Max Number of CIS connections */
+    uint8_t max_cig_count;       /**< Max Number of CIG connections */
+    uint8_t max_buffers_per_cis; /**< Max Number of buffers per CIS */
+    uint8_t max_big_count;       /**< Max Number of BIG connections */
+} wiced_bt_cfg_isoc_t;
+
+
 /** Bluetooth stack configuration */
 typedef struct wiced_bt_cfg_settings_t_
 {
-    uint8_t *device_name;                                    /**< Local device name (NULL terminated) */
-    wiced_bt_sec_level_t security_required;                  /**< BTM_SEC_BEST_EFFORT is recommended choice for most applications,
-                                                                    to connect to the widest range of devices. Allows stack to choose
-                                                                    the highest level of security possible between the two devices */
-    const wiced_bt_cfg_br_t *p_br_cfg;                       /**< BR/EDR related configuration */
-    const wiced_bt_cfg_ble_t *p_ble_cfg;                     /**< BLE related configuration */
-    const wiced_bt_cfg_gatt_t *p_gatt_cfg;                   /**< GATT settings */
-    const wiced_bt_cfg_isoc_t *p_isoc_cfg;                   /**< Ischoronous Connection configuration */
-    const wiced_bt_cfg_l2cap_application_t *p_l2cap_app_cfg; /**< l2cap configuration fgitor application defined profiles/protocols */
+    /** Local device name (NULL terminated) */
+    uint8_t *device_name;
+    /** BTM_SEC_BEST_EFFORT is recommended choice for most applications,
+     * to connect to the widest range of devices. Allows stack to choose
+     * the highest level of security possible between the two devices
+     */
+    wiced_bt_sec_level_t security_required;
+    /** BR/EDR related configuration */
+    const wiced_bt_cfg_br_t *p_br_cfg;
+    /** LE related configuration */
+    const wiced_bt_cfg_ble_t *p_ble_cfg;
+    /** GATT settings */
+    const wiced_bt_cfg_gatt_t *p_gatt_cfg;
+    /** Isochronous Connection configuration
+     * @deprecated since version BTSTACK4.0
+     */
+    const wiced_bt_cfg_isoc_t *p_isoc_cfg;
+    /** l2cap configuration application defined profiles/protocols */
+    const wiced_bt_cfg_l2cap_application_t *p_l2cap_app_cfg;
 } wiced_bt_cfg_settings_t;
 
 /**
@@ -349,3 +357,5 @@ int32_t wiced_bt_stack_get_dynamic_memory_size_for_config(const wiced_bt_cfg_set
 
 
 /**@} wiced_bt_cfg */
+
+#endif /* WICED_BT_CFG_H */
