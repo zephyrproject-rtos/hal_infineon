@@ -106,6 +106,14 @@ extern "C"
 cybt_result_t ipc_send_msg_to_bt_task(void *p_bt_msg, bool is_from_isr);
 
 /**
+ * Get BT task queue utilization.
+ *
+ * @returns  Queue utilization in percent (0-100)
+ *           IPC_INVALID_QUEUE_UTILIZATION if the queue cannot be read
+ */
+uint8_t ipc_task_queue_utilization(void);
+
+/**
  * De-initialise IPC platform task, which will send shutdown message to BT task and delete the task.
  *
  * @returns  CYBT_SUCCESS

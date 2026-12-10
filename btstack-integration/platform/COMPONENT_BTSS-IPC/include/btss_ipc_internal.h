@@ -98,6 +98,15 @@ cybt_result_t btss_ipc_hci_open(void *p_arg);
 cybt_result_t btss_ipc_hci_close(void);
 
 /**
+ * Block until the controller reports CY_BT_IPC_BOOT_FULLY_UP.
+ *
+ * @param[in] is_from_isr : true if called from ISR context, false otherwise
+ *
+ * @returns  void
+ */
+void btss_ipc_hci_wait_for_boot_fully_up(bool is_from_isr);
+
+/**
  * Write HCI packet via IPC transport.
  *
  * @param[in] pti       : HCI packet type (Command, ACL, SCO, or ISO)

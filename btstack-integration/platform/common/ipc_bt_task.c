@@ -57,7 +57,8 @@
 __attribute__((aligned(4))) uint8_t packet_buffer[1024];
 static uint32_t bt_task_dropped_packet_cnt = 0;
 static cy_thread_t bt_task = 0;
-static cy_queue_t  bt_task_queue = 0;
+static cy_queue_t  bt_task_queue;
+static bool bt_task_queue_inited = false;
 static cy_event_t bt_task_event;
 
 /******************************************************************************
@@ -74,10 +75,15 @@ extern void cybt_platform_exception_handler(uint16_t error, uint8_t *ptr, uint32
  *                           Function Definitions
  ******************************************************************************/
 BTSTACK_PORTING_SECTION_BEGIN
-static uint8_t ipc_task_queue_utilization(void)
+uint8_t ipc_task_queue_utilization(void)
 {
     size_t item_cnt_in_queue = 0;
     cy_rslt_t result;
+
+    if(!bt_task_queue_inited)
+    {
+        return 0;
+    }
 
     result = cy_rtos_count_queue(&bt_task_queue, &item_cnt_in_queue);
     if(CY_RSLT_SUCCESS != result)
@@ -97,7 +103,7 @@ cybt_result_t ipc_send_msg_to_bt_task(void *p_bt_msg,
     cy_rslt_t result;
     uint8_t util_in_percentage = ipc_task_queue_utilization();
 
-    if(NULL == p_bt_msg || bt_task_queue == 0)
+    if(NULL == p_bt_msg || !bt_task_queue_inited)
     {
         return CYBT_ERR_BADARG;
     }
@@ -215,6 +221,7 @@ void ipc_bt_task_handler(cy_thread_arg_t arg)
                 if (IPC_BT_EVT_TASK_RESET_COMPLETE == event_id)
                 {
                     BTTASK_TRACE_DEBUG("bt_task(): event:IPC_BT_EVT_TASK_RESET_COMPLETE");
+                    bt_task_queue_inited = false;
                     /* Non blocking call */
                     while(CY_RSLT_SUCCESS == cy_rtos_get_queue(&bt_task_queue, &event, NON_BLOCKING, NOT_IN_ISR ))
                     {
@@ -287,6 +294,7 @@ cybt_result_t ipc_bttask_init(void* p_arg)
         BTTASK_TRACE_ERROR("task_init(): Init bt task queue failed (0x%x)", cy_result);
         return CYBT_ERR_INIT_QUEUE_FAILED;
     }
+    bt_task_queue_inited = true;
 
     cy_result = cy_rtos_create_thread(&bt_task,
                                       ipc_bt_task_handler,
