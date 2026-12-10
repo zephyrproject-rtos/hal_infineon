@@ -7,6 +7,151 @@ Following are the limitations when using host based address resolution (only app
     If the device is acting as a central it should not enable privacy since if a peripheral sends a directed connectable ADV, the controller would not be able to match the RPA and the connection will fail.
 
 ## Changelog
+## V5.0.6
+### Updates in BTSTACK5.0.6
+ - Minor fixes for MISRA in header files
+ - Fixes for LE COC robustness
+ - Added support for the Channel Sounding Enhancement feature.
+ - The following APIs are newly added
+    - wiced_ble_read_iso_link_quality to read the link quality of a CIS/BIS connection handle.
+    - wiced_bt_dev_read_controller_config_ver_info to read the Infineon controller's config version information, which includes Baseline / FW patch version.
+
+
+## V5.0.5
+### Updates in BTSTACK5.0.5
+ - Changes to reduce start up time
+ - Added new API, wiced_bt_dev_read_afh_channel_map, to read the AFH mode and channel map
+
+## V5.0.4
+### Updates in BTSTACK5.0.4
+ - Fixed an issue where scanning was disabled after host-based RPA change, even if it was initially enabled.
+
+## V5.0.3
+### Updates in BTSTACK5.0.3
+ - Creation of stack library for armv7 architecture using GCC_ARM toolchain
+ - Fixed incorrect update of BD address upon receiving BTM_PAIRING_COMPLETE_EVT during reconnection after bonding
+
+## V5.0.2
+### Updates in BTSTACK5.0.2
+ - Fixed issue when sending consecutive GATT_CMD_WRITE's
+ - Fixed setting the preferred payload octets that the GATT server local controller should include in a single LL Data PDU for the connection based on the negotiated MTU
+
+## V5.0.1
+### Updates in BTSTACK5.0.1
+ - Minor changes in HCI tracing mechanism
+
+## V5.0.0
+### Updates in BTSTACK5.0.0
+ - Control adding a device to the device resolving db. By default on update of device link keys after a SMP pairing session, the stack writes the new generated key to the device resolving list. To disable this set ``-DADD_TO_RESOLVING_LIST_ON_SMP_KEY_UPDATE=0``
+ - Added BT6.1 Randomized RPA Update feature
+    - Randomized RPA update feature is used to generate a Resolvable Private Address (RPA) at a random timeout between RPA_Timeout_Min and RPA_Timeout_Max.
+    - The stack configures the controller with the default value for RPA_Timeout_Min (0x01E0), while RPA_Timeout_Max is derived from wiced_bt_cfg_settings_t.p_ble_cfg->rpa_refresh_timeout.
+    - Use API **wiced_ble_set_rpa_timeout** to update RPA_Timeout_Min/RPA_Timeout_Max in the controller.
+ - Modified LLVM toolchain compiler flags for CM55 core
+ - Parameter list updated for **wiced_ble_isoc_remove_data_path** API
+
+## V4.1.5
+### BTSTACK4.1.5 contains following update -
+ - Modified LLVM toolchain compiler flags
+
+## V4.1.4
+### BTSTACK4.1.4 contains following updates and fixes -
+ - Bug fix to restart ATT indication and request queues on GATT TX complete
+ - Synchronize updating controller generated RPA with changes in the advertisement data
+ - Documentation update of wiced_bt_ble_encrypt_adv_packet and wiced_bt_ble_decrypt_adv_packet APIs
+ - Added Support for SWB (LC3) in SCO
+    - In  wiced_bt_sco_params_t, use_wbs field changed from bool to uint8. This allows SCO to now support Narrow band, wide band as well as super wide band
+    - For newly added LC3, the coding format is set as transparent
+ - A2DP 1.4 support
+    - MPEG 2,4 parser updated
+        - DRC is optional feature in MPEG 2,4. Current we do not support DRC
+    - Added parser for MPEG-D USAC
+    - Added mdu to wiced_bt_a2dp_codec_info_t
+
+## V4.1.3
+### Fixes in BTSTACK4.1.3
+ - Fix to not update the random address if rpa_refresh_timeout is set to 0
+
+## V4.1.2
+### Fixes in BTSTACK4.1.2
+ - Fix for PSOC + BLESS controller not responding to scan request from a private device
+
+## V4.1.0
+### BTSTACK4.1 contains following enhancements and fixes -
+ - Creation of stack libraries using LLVM toolchain
+### Advertisement and scan API Updates
+  - wiced_ble_ext_scan_set_config is removed. Use **wiced_ble_ext_scan_register_cb** to register extended scan result callback.
+  - Optionally use **wiced_ble_ext_scan_configure_reassembly** to reassemble partial extended adv data reports
+  - Structure member data_len of **wiced_ble_padv_rsp_report_event_data_t** is renamed to data_length
+  - Structure member max_periodic_adv_len of **wiced_ble_padv_create_sync_params_t** is removed. Optionally use **wiced_ble_padv_alloc_segment_assembler** to reassemble partial periodic adv data segments
+  - Structure member data of **wiced_ble_padv_report_event_data_t** is renamed to p_data
+### Privacy APIs
+  - Deprecated API wiced_bt_dev_delete_bonded_device. **Stack does not store any bonding information**. For applications which use BLE mode, invoke **wiced_bt_dev_remove_device_from_address_resolution_db** to remove the device from the resolving list.
+### Background connection APIs
+  - Background connections can be initiated by central devices by adding peripheral device addresses to the filter list.
+  - To add to the filter list use **wiced_ble_add_to_filter_accept_list**
+  - To remove a device from the filter list use **wiced_ble_remove_from_filter_accept_list**
+  - Initiate a background connection with the filter list use **wiced_ble_legacy_create_connection** (legacy connection), **wiced_ble_ext_create_connection** (extended)
+  - The following APIs are no longer supported
+    - wiced_bt_ble_set_background_connection_type
+    - wiced_bt_ble_update_background_connection_device
+    - wiced_bt_ble_update_advertising_filter_accept_list
+    - wiced_bt_ble_update_scanner_filter_list
+    - wiced_bt_ble_clear_filter_accept_list
+    - wiced_bt_ble_get_filter_accept_list_size
+    - wiced_bt_gatt_listen
+### wiced_ble_key_distribution_t
+  - Corrected the enumerations for **wiced_ble_key_distribution_e**
+### Setting the local device address
+- Use **wiced_bt_set_local_bdaddr** to setup the **BLE_ADDR_PUBLIC** or **BLE_ADDR_RANDOM** address.
+- If BLE_ADDR_RANDOM is used, ensure that the MSB bits are set to b'11' for static addresses and b'00' for non-resolvable addresses
+- Addresses set using this API are used during scanning, advertising, create connection, periodic advertising
+### Random address management
+- BTSTACK4.1 adds APIs to allow application control while creating IRK (Identity Resolving Key).
+- Use **wiced_ble_create_local_identity_keys** to create new keys, which are returned to the app in **BTM_LOCAL_IDENTITY_KEYS_UPDATE_EVT**
+- In case the application already has previously created local keys, use
+  - **wiced_ble_init_host_private_addr_generation** for controllers which do not support controller based privacy
+  - **wiced_ble_init_ctlr_private_addr_generation** for controllers which support controller based privacy
+- These APIs are invoked in the porting layer, but can be called from the application by setting ```-DENABLE_CREATE_LOCAL_KEYS=0``` in the application makefile
+
+
+## V4.0.0
+BTSTACK4.0 is BT6.0 certified. DN: [Q359398](https://qualification.bluetooth.com/ListingDetails/291872)
+
+BTSTACK4.0 contains the following enhancements -
+ - Major update for Extended/Periodic/PAWR advertising and scanning APIs
+ - Major update for ISOC APIs
+ - API change \ref wiced_bt_l2cap_update_ble_conn_params
+ - Legacy advertising, scanning, connection APIs are unaffected by this release.
+ - Applications are expected to either use legacy or extended advertisement, scan APIs
+ - To create a legacy LE connection use \ref wiced_bt_gatt_le_connect
+ - To create a extended LE connection use \ref wiced_ble_ext_create_connection
+ - To detect errors related to mixing of legacy and extended APIs add the following to the application makefile and fix the reported warnings
+   - Using only legacy APIs
+     ```
+     DEFINES+=WICED_BLE_ENABLE_LEGACY_EXTENDED_API_ERROR_CHECK
+     DEFINES+=WICED_BLE_ENABLE_EXTENDED_ADV_API=0
+     DEFINES+=WICED_BLE_ENABLE_LEGACY_ADV_API=1
+     ```
+   - Using only extended APIs
+     ```
+     DEFINES+=WICED_BLE_ENABLE_LEGACY_EXTENDED_API_ERROR_CHECK
+     DEFINES+=WICED_BLE_ENABLE_EXTENDED_ADV_API=1
+     DEFINES+=WICED_BLE_ENABLE_LEGACY_ADV_API=0
+     ```
+
+## V3.9.2
+BTSTACK3.9.2 is a patch release with following enhancements -
+ - Modified wiced_bt_dev_read_tx_power() to send HCI_Read_Transmit_Power_Level HCI command
+
+## V3.9.1
+BTSTACK3.9.1 is a patch release with following enhancements -
+ - Improved Doxygen API content and formatting
+
+## V3.9.0
+BTSTACK3.9 contains following enhancements and fixes -
+ - Added a new wiced API, wiced_bt_set_transmit_power_range() (See API documentation for details)
+ - Added a fix to disallow signed write command on EATT channel as per BT Core Spec
 
 ## V3.8.2
 BTSTACK3.8.2 is a patch release with following enhancement -
@@ -14,7 +159,7 @@ BTSTACK3.8.2 is a patch release with following enhancement -
 
 ## V3.8.1
 BTSTACK3.8.1 is a patch release with following enhancements and fixes -
- - Added new wiced API, wiced_bt_isoc_read_tx_sync(), to send HCI_LE_Read_ISO_TX_Sync HCI command
+ - Added new wiced API, wiced_ble_isoc_read_tx_sync(), to send HCI_LE_Read_ISO_TX_Sync HCI command
  - Fixed the issue in AIROC™ BT/BLE stack deinitialization
  - Properly set maximum transmission payload size to be used for LL data PDUs
  - Changes to stop PAwR extended connection when Enhanced connection complete error is received

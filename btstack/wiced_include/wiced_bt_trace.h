@@ -1,5 +1,5 @@
 /*
-* Copyright 2020-2023, Cypress Semiconductor Corporation or
+* Copyright 2020-2026, Cypress Semiconductor Corporation or
 * an affiliate of Cypress Semiconductor Corporation.  All rights reserved.
 *
 * This software, including source code, documentation and related
@@ -32,11 +32,15 @@
 */
 // Trace definitions for script application.
 //
+#ifndef WICED_BT_TRACE_H
+#define WICED_BT_TRACE_H
+
 #ifdef __cplusplus
 extern "C" {
 #endif
     extern void BTU_trace_debug(const char* p_fmt, ...);
     extern void BTU_trace_error(const char* p_fmt, ...);
+    extern void BTU_trace_crit_error(const char *p_fmt, ...);
 
 #ifdef __cplusplus
 }
@@ -52,6 +56,7 @@ extern "C" {
 
 /** Debug trace array macro */
 #define WICED_BT_TRACE_ARRAY(ptr,len,string)     WICED_BT_TRACE("%s %A",string,ptr,len);
-
 /** Error trace array macro */
-#define WICED_BT_TRACE_CRIT     BTU_trace_error
+#define WICED_BT_TRACE_CRIT     BTU_trace_crit_error
+
+#endif /* WICED_BT_TRACE_H */
