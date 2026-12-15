@@ -24,6 +24,9 @@
 * limitations under the License.
 *******************************************************************************/
 
+/* AIROC BT stack only; not built when an external host stack is used */
+#ifndef CYBT_EXTERNAL_HOST_STACK
+
 #include <string.h>
 
 #include "cyabs_rtos.h"
@@ -232,3 +235,4 @@ void host_stack_platform_interface_deinit(void)
     (void)cy_rtos_deinit_mutex(&bt_stack_mutex);
 }
 
+#endif /* CYBT_EXTERNAL_HOST_STACK */

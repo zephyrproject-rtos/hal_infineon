@@ -29,7 +29,7 @@
 
 #include <stdio.h>
 #include <stdint.h>
-#include "wiced_data_types.h"
+#include "cybt_host_stack.h"
 #include "cybt_platform_config.h"
 #include "platform_interface.h"
 

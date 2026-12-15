@@ -30,7 +30,10 @@
 #include "platform_hci.h"
 #include "cybt_platform_trace.h"
 
+#ifndef CYBT_EXTERNAL_HOST_STACK
 #include "wiced_bt_stack_platform.h"
+#endif
+#include "cybt_host_stack.h"
 #include "cybt_platform_config.h"
 #include "platform_interface.h"
 #include "platform_registry.h"
@@ -64,12 +67,9 @@ static cy_event_t bt_task_event;
 /******************************************************************************
  *                          Function Declarations
  ******************************************************************************/
-extern void cybt_core_stack_init(void);
-extern void host_stack_platform_interface_deinit(void);
 //extern uint16_t cybt_platform_get_event_id(void *event);
 //extern void cybt_platform_hci_post_stack_init(void);
 //extern bool cybt_platform_hci_process_if_coredump(uint8_t *p_data, uint32_t length);
-extern void cybt_platform_exception_handler(uint16_t error, uint8_t *ptr, uint32_t length);
 
 /******************************************************************************
  *                           Function Definitions
@@ -228,9 +228,13 @@ void ipc_bt_task_handler(cy_thread_arg_t arg)
                     }
                     cy_rtos_deinit_queue(&bt_task_queue);
                     cy_rtos_deinit_event(&bt_task_event);
+#ifndef CYBT_EXTERNAL_HOST_STACK
                     wiced_bt_stack_shutdown();
+#endif
                     is_stack_inited = 0;
+#ifndef CYBT_EXTERNAL_HOST_STACK
                     host_stack_platform_interface_deinit();
+#endif
                     cy_rtos_exit_thread();
                     return;
                 }
@@ -238,13 +242,17 @@ void ipc_bt_task_handler(cy_thread_arg_t arg)
                 switch(event_id)
                 {
                     case IPC_BT_EVT_TIMEOUT:
+#ifndef CYBT_EXTERNAL_HOST_STACK
                         wiced_bt_process_timer();
+#endif
                         break;
                     case IPC_BT_EVT_CORE_HCI:
                         ipc_handle_hci_rx_packet(event);
                         break;
                     case IPC_BT_EVT_CORE_HCI_WRITE_BUF_AVAIL:
+#ifndef CYBT_EXTERNAL_HOST_STACK
                         wiced_bt_stack_indicate_lower_tx_complete();
+#endif
                         break;
                     case IPC_BT_EVT_TASK_BOOT_COMPLETES:
                         BTTASK_TRACE_DEBUG("bt_task(): controller core has been booted");

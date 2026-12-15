@@ -16,6 +16,24 @@ Please refer below each COMPONENT's README for more details.
 
 Please refer IPC (Inter Process Communication) section of https://infineon.github.io/mtb-pdl-cat1/pdl_api_reference_manual/html/index.html for documentation of IPC mechanisms.
 
+## Host stack modes
+The porting layer can be built for one of two host stacks. For the common, COMPONENT_BTHCI-AGENT and COMPONENT_BTSS-IPC sources, all host stack dependencies are isolated in **platform/include/cybt_host_stack.h**.
+
+| Mode | Selection | Host stack |
+| :--: | :-------: | :--------: |
+| AIROC BT stack (default) | nothing to define | AIROC BT stack (btstack); behaviour is unchanged |
+| External host stack | define **CYBT_EXTERNAL_HOST_STACK** | Any HCI host stack (e.g. Zephyr). The AIROC BT stack is not required |
+
+In external host stack mode:
+- Supported transports are COMPONENT_BTHCI-AGENT and COMPONENT_BTSS-IPC. The fw_patch_update sources, COMPONENT_HCI-UART and COMPONENT_BLESS-IPC still require the AIROC BT stack.
+- Do not add the AIROC BT stack include path; a build error is reported if its headers are included.
+- cybt_platform_main.c and host_stack_platform_interface.c are AIROC BT stack specific and compile to nothing.
+- The host stack must implement the functions declared in cybt_host_stack.h: **wiced_bt_process_hci_events()**, **wiced_bt_process_acl_data()**, **wiced_bt_process_isoc_data()**, **cybt_core_stack_init()** and **cybt_platform_exception_handler()**.
+- AIROC BT stack hooks (**wiced_bt_process_timer()**, **wiced_bt_stack_indicate_lower_tx_complete()**, **wiced_bt_stack_shutdown()**, **host_stack_platform_interface_deinit()**) are not invoked.
+```
+  DEFINES+=CYBT_EXTERNAL_HOST_STACK
+```
+
 ## Updates from code size optimization 
 ### Code size optimizations for Mesh/Beaconing Apps 
 Applications which do not create GATT/ACL connections or those which do not need SMP may override the default initializations done in the stack by defining the macro **DISABLE_DEFAULT_BTSTACK_INIT** in the application Makefile

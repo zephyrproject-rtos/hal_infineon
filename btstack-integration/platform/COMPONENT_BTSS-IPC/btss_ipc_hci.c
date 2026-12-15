@@ -28,7 +28,10 @@
 #include "cyabs_rtos.h"
 #include "platform_interface.h"
 #include "cybt_platform_config.h"
+#ifndef CYBT_EXTERNAL_HOST_STACK
 #include "wiced_bt_stack_platform.h"
+#endif
+#include "cybt_host_stack.h"
 
 /******************************************************************************
  *                                Constants
@@ -111,7 +114,6 @@ static cy_stc_syspm_callback_t        btss_ipc_syspm_callback       =
  *                          Function Declarations
  ******************************************************************************/
 //extern cybt_result_t cybt_platform_msg_to_bt_task(const uint16_t msg, bool is_from_isr);
-extern void cybt_platform_exception_handler(uint16_t error, uint8_t *ptr, uint32_t length);
 
 /******************************************************************************
  *                           Function Definitions

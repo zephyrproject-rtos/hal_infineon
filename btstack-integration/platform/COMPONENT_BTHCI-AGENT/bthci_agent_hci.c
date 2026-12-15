@@ -28,7 +28,10 @@
 
 #include "cybt_platform_trace.h"
 #include "platform_interface.h"
+#ifndef CYBT_EXTERNAL_HOST_STACK
 #include "wiced_bt_stack_platform.h"
+#endif
+#include "cybt_host_stack.h"
 
 #include "cycfg_pins.h"
 #include "cybsp_bt_config.h"
@@ -98,9 +101,6 @@ bthci_agent_bt154_app_event_handler_t app_event_handler[] = {
 /******************************************************************************
  *                          Function Declarations
  ******************************************************************************/
-extern void cybt_platform_exception_handler(uint16_t error, uint8_t *ptr, uint32_t length);
-extern void cybt_core_stack_init(void);
-extern void host_stack_platform_interface_deinit(void);
 
 /******************************************************************************
  *                           Function Definitions
@@ -109,7 +109,9 @@ extern void host_stack_platform_interface_deinit(void);
 void bthci_agent_process_timer(uint32_t eventId)
 {
 	BTHCIAGENT_TRACE_DEBUG("TIMER_CB triggered! %ld \r\n", eventId);
+#ifndef CYBT_EXTERNAL_HOST_STACK
 	wiced_bt_process_timer();
+#endif
 }
 void bthci_agent_call_app_in_stack_context(uint32_t eventId)
 {
@@ -202,8 +204,10 @@ cybt_result_t bthci_agent_hci_close(void)
         status = CYBT_ERR_GENERIC;
     }
 
+#ifndef CYBT_EXTERNAL_HOST_STACK
     wiced_bt_stack_shutdown();
     host_stack_platform_interface_deinit();
+#endif
     // Clear stack initialization flag
     is_stack_inited = 0;
 

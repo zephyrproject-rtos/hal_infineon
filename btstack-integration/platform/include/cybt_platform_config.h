@@ -30,7 +30,7 @@
 
 //#include <stdint.h>
 #include <stdbool.h>
-#include "wiced_bt_types.h"
+#include "cybt_host_stack.h"
 
 #if defined (CY_USING_HAL)
 #include "cyhal_gpio.h"

@@ -24,6 +24,9 @@
 * limitations under the License.
 *******************************************************************************/
 
+/* AIROC BT stack only; not built when an external host stack is used */
+#ifndef CYBT_EXTERNAL_HOST_STACK
+
 #include "platform_hci.h"
 #include "wiced_bt_dev.h"
 #include "wiced_bt_cfg.h"
@@ -619,3 +622,4 @@ void platform_default_exception_handling(uint16_t code, uint8_t *ptr, uint32_t l
 }
 #endif // ifndef COMPONENT_HCI_UART
 
+#endif /* CYBT_EXTERNAL_HOST_STACK */

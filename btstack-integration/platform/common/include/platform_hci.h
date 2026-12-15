@@ -27,7 +27,7 @@
 
 #include <stdint.h>
 #include "cybt_result.h"
-#include "wiced_bt_types.h"
+#include "cybt_host_stack.h"
 
 /******************************************************************************
  *                                Constants

@@ -35,7 +35,9 @@
 
 #include "cybt_result.h"
 
+#ifndef CYBT_EXTERNAL_HOST_STACK
 #include "wiced_bt_version.h"
+#endif
 
 /*****************************************************************************
  *                                Macros
