@@ -1,13 +1,13 @@
 /***************************************************************************//**
 * \file cy_usbpd_defines.h
-* \version 2.110
+* \version 2.120
 *
 * Provides Common Header File of the USBPD specification related structures.
 *
 ********************************************************************************
 * \copyright
-* (c) (2021-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
+* (c) 2021-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 *
 * SPDX-License-Identifier: Apache-2.0
 *
@@ -252,6 +252,18 @@
 #ifndef PDL_VBUS_RCP_ENABLE
 #define PDL_VBUS_RCP_ENABLE             (0u)
 #endif /* PDL_VBUS_RCP_ENABLE */
+
+#ifndef VBUS_RCP_OV_ENABLE
+#define VBUS_RCP_OV_ENABLE             (0u)
+#endif /* VBUS_RCP_OV_ENABLE */
+
+#if VBUS_RCP_OV_ENABLE
+#define PDL_VBUS_RCP_OV_ENABLE         (1u)
+#endif /* VBUS_RCP_OV_ENABLE */
+
+#ifndef PDL_VBUS_RCP_OV_ENABLE
+#define PDL_VBUS_RCP_OV_ENABLE         (0u)
+#endif /* PDL_VBUS_RCP_OV_ENABLE */
 
 #ifndef PMG1_V5V_CHANGE_DETECT
 #define PMG1_V5V_CHANGE_DETECT          (0u)
@@ -644,7 +656,9 @@
         (defined(CY_DEVICE_CCG7D)) || \
         (defined(CYPD6229_52LQXI)) || \
         (defined(CYPD6229_52LQXIT)) || \
-        (defined(CYPD8229_52LQXIT)))
+        (defined(CYPD8229_52LQXIT)) || \
+        (defined(CYPD6239_52LQXIT)) || \
+        (defined(CYPD8239_52LQXIT)))
 
 #ifndef NO_OF_TYPEC_PORTS
 /** Two USB-C ports supported on CYPM1322-97BZXIT part. */
@@ -1722,7 +1736,17 @@ typedef union
         uint32_t portMaxPdp   : 8;                /**< Bits 23:16 - Maximum Port PDP. */
         uint32_t reserved     : 7;                /**< Bits 30: 24 - Reserved. */
         uint32_t portType     : 1;                /**< Bit     31 - Port Type. */
-    } src_info;  
+    } src_info; 
+    
+    /** @brief Different fields of source information for DPS SIDO*/
+    struct SRC_INFO_DPS
+    {
+        uint32_t portGuarantPdp   : 9;           /**< Bits 08:00 - Port Guaranteed PDP */
+        uint32_t portMaxPdp       : 9;           /**< Bits 17:9 - Port Maximum PDP */
+        uint32_t reserved         : 12;          /**< Bits 29: 18 - Reserved. */
+        uint32_t dpsPort          : 1;           /**< Bit 30 - DPS Port. */
+        uint32_t portType         : 1;           /**< Bit     31 - Port Type. */
+    } src_info_dps;
     /** @endcond */
 
 } cy_pd_pd_do_t;

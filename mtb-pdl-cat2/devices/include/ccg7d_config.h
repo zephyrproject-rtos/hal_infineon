@@ -1,14 +1,10 @@
 /***************************************************************************//**
-* \file ccg7d_config.h
-*
-* \brief
 * CCG7D device configuration header
 *
 ********************************************************************************
 * \copyright
-* (c) (2016-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
-*
+* (c) 2016-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 * SPDX-License-Identifier: Apache-2.0
 *
 * Licensed under the Apache License, Version 2.0 (the "License");
@@ -62,7 +58,7 @@ typedef enum
 } en_clk_dst_t;
 
 /* Include IP definitions */
-#include "ip/cyip_sflash_256.h"
+#include "ip/cyip_sflash_ccg7d.h"
 #include "ip/cyip_peri.h"
 #include "ip/cyip_hsiom.h"
 #include "ip/cyip_srsslt.h"
@@ -800,6 +796,8 @@ typedef enum
 #define SFLASH_CSD2_AND_SRSSV2          0u
 /* Remap CSD2 INIT Value out of 8B area */
 #define SFLASH_MOVE_CSD2_INIT_VALUE     0u
+/* Does this product use Dynamic IMO? */
+#define SFLASH_HAS_DYNAMIC_IMO          0u
 /* SRSSLT will use the NOESD version when set to 1 */
 #define SRSSLT_SRSSLT_NOESD             0u
 /* Number of bits from WDT_MATCH that are ignore in comparison */

@@ -1,0 +1,761 @@
+/***************************************************************************//**
+* PMG1B2 device configuration header
+*
+********************************************************************************
+* \copyright
+* (c) 2016-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
+* SPDX-License-Identifier: Apache-2.0
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*     http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*******************************************************************************/
+
+#ifndef _PMG1B2_CONFIG_H_
+#define _PMG1B2_CONFIG_H_
+
+/* Clock Connections */
+typedef enum
+{
+    PCLK_SCB0_CLOCK                 = 0x0000u,  /* scb[0].clock */
+    PCLK_SCB1_CLOCK                 = 0x0001u,  /* scb[1].clock */
+    PCLK_SCB2_CLOCK                 = 0x0002u,  /* scb[2].clock */
+    PCLK_SCB3_CLOCK                 = 0x0003u,  /* scb[3].clock */
+    PCLK_TCPWM_CLOCKS0              = 0x0004u,  /* tcpwm.clocks[0] */
+    PCLK_TCPWM_CLOCKS1              = 0x0005u,  /* tcpwm.clocks[1] */
+    PCLK_USBPD0_CLOCK_SWAP          = 0x0006u,  /* usbpd[0].clock_swap */
+    PCLK_USBPD1_CLOCK_SWAP          = 0x0007u,  /* usbpd[1].clock_swap */
+    PCLK_USBPD0_CLOCK_RX            = 0x0008u,  /* usbpd[0].clock_rx */
+    PCLK_USBPD0_CLOCK_TX            = 0x0009u,  /* usbpd[0].clock_tx */
+    PCLK_USBPD0_CLOCK_SAR           = 0x000Au,  /* usbpd[0].clock_sar */
+    PCLK_USBPD1_CLOCK_RX            = 0x000Bu,  /* usbpd[1].clock_rx */
+    PCLK_USBPD1_CLOCK_TX            = 0x000Cu,  /* usbpd[1].clock_tx */
+    PCLK_USBPD1_CLOCK_SAR           = 0x000Du   /* usbpd[1].clock_sar */
+} en_clk_dst_t;
+
+/* Include IP definitions */
+#include "ip/cyip_sflash_pmg1b2.h"
+#include "ip/cyip_peri.h"
+#include "ip/cyip_hsiom.h"
+#include "ip/cyip_srsslt.h"
+#include "ip/cyip_gpio.h"
+#include "ip/cyip_scb_v2.h"
+#include "ip/cyip_tcpwm_v2.h"
+#include "ip/cyip_cpuss.h"
+#include "ip/cyip_dmac.h"
+#include "ip/cyip_spcif.h"
+
+/* Parameter Defines */
+/* Maximum speed that system will run at (0=48MHz, 1=16MHz) */
+#define CPUSS_MAX_16_MHZ                0u
+/* System RAM parition 0, size in kilobytes */
+#define CPUSS_SRAM_SIZE                 8u
+/* System RAM parition 1, size in kilobytes */
+#define CPUSS_SRAM1_SIZE                0u
+/* Boot ROM size in kilobytes */
+#define CPUSS_ROM_SIZE                  8u
+/* Product has ROM available for system usage (1) or not (0) */
+#define CPUSS_SYSTEM_ROM                0u
+/* Boot ROM partition size */
+#define CPUSS_BOOT_ROM_SIZE             8u
+/* Number of external slave ports on System Interconnect */
+#define CPUSS_SL_NR                     1u
+/* Flash size in kilobytes */
+#define CPUSS_FLASH_SIZE                128u
+/* Debug support (0=No, 1=Yes) */
+#define CPUSS_CM0_DBG                   1u
+/* Number of break-point comparators ([0,4]) */
+#define CPUSS_CM0_BKPT                  4u
+/* Number of watch-point comparators ([0,2]) */
+#define CPUSS_CM0_WPT                   2u
+/* Serial multiplier (1) or parallel multiplier (0) */
+#define CPUSS_CM0_SMUL                  0u
+/* Clock Source clk_lf implemented in SysTick Counter. When 0, not implemented,
+   1=implemented */
+#define CPUSS_CM0_SYST_CLKSOURCE_LF     1u
+/* Number of interrupt request inputs to CM0 ([8,32]) - called CM0_NUMIRQ in
+   design */
+#define CPUSS_INT_NR                    18u
+/* Number of wakeup interrupt controller lines (always includes NMI, RXEV, so
+   min=2) */
+#define CPUSS_CM0_WICLINES              15u
+/* Indicates whether DSI/FixedFunction interrupt multiplexer is present (0=No,
+   1=Yes) */
+#define CPUSS_INT_DSI                   0u
+/* Implement DSI interrupt sync and pulse generation (1) or not (0) */
+#define CPUSS_INT_DSI_SYNC              0u
+/* Wounding supported (1) or not supported (0) - must be 1 currently */
+#define CPUSS_WOUNDING                  1u
+/* Protection modes supported (1) or not supported (0) - must be 1 currently */
+#define CPUSS_PROTECTION                1u
+/* DW/DMA Controller present (0=No, 1=Yes) */
+#define CPUSS_DMAC_PRESENT              0u
+/* Product is a multi-master system (same as CPUMEMSS.DMAC_PRESENT) */
+#define CPUSS_MULTI_MASTER              0u
+/* PTM interface present (0=No, 1=Yes) */
+#define CPUSS_PTM_PRESENT               0u
+/* Width of the PTM interface in bits ([2,32]) */
+#define CPUSS_PTM_NR                    0u
+/* Implement full (8-step) RAM BIST (1) or simple (1-step) RAM BIST (0) */
+#define CPUSS_BIST_FULL                 0u
+/* Number of external SRAMs connected to the CPUSS BIST controller */
+#define CPUSS_BIST_EXT_SRAM_NR          12u
+/* Number of SRAMs connected to the CPUSS BIST controller (BIST_EXT_SRAM_NR+2) */
+#define CPUSS_BIST_SRAM_NR              14u
+/* CoreSight Part Identification Number */
+#define CPUSS_JEPID                     52u
+/* CoreSight Part Identification Number */
+#define CPUSS_JEPCONTINUATION           0u
+/* CoreSight Part Identification Number */
+#define CPUSS_PARTNUMBER                175u
+/* External Master Present */
+#define CPUSS_EXT_MS_PRESENT            0u
+/* RAM controller 1 present (0=No, 1=Yes) */
+#define CPUSS_RAMC1_PRESENT             0u
+/* Enforce Secure Access restrictions (0=No, 1=Yes) */
+#define CPUSS_SECURE_ACCESS             1u
+/* DW/DMA Controller present (0=No, 1=Yes) */
+#define CPUSS_CPUMEMSS_DMAC_PRESENT     0u
+/* Number of DMA Channels */
+#define CPUSS_DMAC_CH_NR                0u
+/* Width in bits of a DMA channel number (derived from CH_NR as
+   roundup(log2(CH_NR))) */
+#define CPUSS_DMAC_CH_ADDR_WIDTH        0u
+/* Product uses SRSS-Lite (1) or SRSSv2 (0) - used to determine NVL parameters */
+#define CPUSS_SPCIF_SRSSLT              1u
+/* Flash type is FMLT or S8FS */
+#define CPUSS_SPCIF_FMLT_OR_S8FS        1u
+/* Product uses FLASH-Lite (1) or regular FLASH (0) */
+#define CPUSS_SPCIF_FMLT                0u
+/* Using regular flash (=1-FMLT) */
+#define CPUSS_SPCIF_FM                  0u
+/* Total Flash size in multiples of 256 bytes (0=1x256, 1=2x256, ...) */
+#define CPUSS_SPCIF_FLASH_SIZE          511u
+/* The Flash read word width in bits (32, 64 or 128) */
+#define CPUSS_SPCIF_FLASH_READ_WIDTH    64u
+/* Total Supervisory Flash size in multiples of 256 bytes (0=1x256, 1=2x256, ...) */
+#define CPUSS_SPCIF_SFLASH_SIZE         7u
+/* Flash program/erase page size (0=64, 1=128 or 3=256 bytes) */
+#define CPUSS_SPCIF_FLASH_PAGE_SIZE     3u
+/* Number of Flash macros used in the device (0, 1 or 2) */
+#define CPUSS_SPCIF_FLASH_MACROS        1u
+/* Number of Flash macros minus 1 */
+#define CPUSS_SPCIF_FLASH_MACROS_MINUS1 0u
+/* Flash macro #1 (the second) present (0=No, 1=Yes) */
+#define CPUSS_SPCIF_FLASH_MACRO_1       0u
+/* Flash macro #2 (the second) present (0=No, 1=Yes) */
+#define CPUSS_SPCIF_FLASH_MACRO_2       0u
+/* Flash macro #3 (the second) present (0=No, 1=Yes) */
+#define CPUSS_SPCIF_FLASH_MACRO_3       0u
+/* SPCIF Timer clock is synchronous (1) or asynchronous (0) to clk_sys */
+#define CPUSS_SPCIF_SYNCHRONOUS         1u
+/* NVLatches present (0=No, 1=Yes) */
+#define CPUSS_SPCIF_NVLATCH             0u
+/* NVLatches size in bytes (default=8) */
+#define CPUSS_SPCIF_NVLATCH_SIZE        8u
+/* Enable simultaneous execution/programming in multi-macro devices */
+#define CPUSS_SPCIF_FLASH_PARALLEL_PGM_EN 0u
+/* Flash type (0=FM, 1=FMLT, 2=FS, 3=FSLT) */
+#define CPUSS_SPCIF_FLASH_TYPE          3u
+/* IOSS PHASE */
+#define IOSS_IOSS_PHASE                 3u
+/* Route REFGEN vinref & voutref to AMUX bus when set */
+#define IOSS_SIO_REF_HOOKUP             0u
+/* Use 1.8V signaling on XRES (Xres4 cell only) */
+#define IOSS_USE_1P8V_SIGNALING_XRES4   0u
+/* Number of ports in device */
+#define IOSS_GPIO_GPIO_PORT_NR          5u
+/* Indicates port is present in the device */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_PRESENT 1u
+/* Indicates port is either GPIO or SIO (i.e. all GPIO registers present) */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_GPIO 1u
+/* Indicates port is an SIO port (i.e. both GPIO and SIO registers present) */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_SIO 0u
+/* Indicates port is a GPIO port with OVT */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_GPIO_OVT 1u
+/* Indicates port is a GPIO port with OVT reference generator */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_GPIO_OVT_VREFGEN 0u
+/* Indicates port is an AUX port */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_AUX 0u
+/* Indicates that pin #0 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_IO0 1u
+/* Indicates that pin #1 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_IO1 1u
+/* Indicates that pin #2 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_IO2 0u
+/* Indicates that pin #3 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_IO3 0u
+/* Indicates that pin #4 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_IO4 0u
+/* Indicates that pin #5 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_IO5 0u
+/* Indicates that pin #6 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_IO6 0u
+/* Indicates that pin #7 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR0_GPIO_PRT_IO7 0u
+/* Indicates port is present in the device */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_PRESENT 1u
+/* Indicates port is either GPIO or SIO (i.e. all GPIO registers present) */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_GPIO 1u
+/* Indicates port is an SIO port (i.e. both GPIO and SIO registers present) */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_SIO 0u
+/* Indicates port is a GPIO port with OVT */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_GPIO_OVT 0u
+/* Indicates port is a GPIO port with OVT reference generator */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_GPIO_OVT_VREFGEN 0u
+/* Indicates port is an AUX port */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_AUX 0u
+/* Indicates that pin #0 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_IO0 1u
+/* Indicates that pin #1 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_IO1 1u
+/* Indicates that pin #2 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_IO2 1u
+/* Indicates that pin #3 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_IO3 1u
+/* Indicates that pin #4 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_IO4 1u
+/* Indicates that pin #5 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_IO5 1u
+/* Indicates that pin #6 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_IO6 1u
+/* Indicates that pin #7 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR1_GPIO_PRT_IO7 1u
+/* Indicates port is present in the device */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_PRESENT 1u
+/* Indicates port is either GPIO or SIO (i.e. all GPIO registers present) */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_GPIO 1u
+/* Indicates port is an SIO port (i.e. both GPIO and SIO registers present) */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_SIO 0u
+/* Indicates port is a GPIO port with OVT */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_GPIO_OVT 0u
+/* Indicates port is a GPIO port with OVT reference generator */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_GPIO_OVT_VREFGEN 0u
+/* Indicates port is an AUX port */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_AUX 0u
+/* Indicates that pin #0 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_IO0 1u
+/* Indicates that pin #1 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_IO1 1u
+/* Indicates that pin #2 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_IO2 1u
+/* Indicates that pin #3 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_IO3 1u
+/* Indicates that pin #4 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_IO4 1u
+/* Indicates that pin #5 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_IO5 1u
+/* Indicates that pin #6 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_IO6 1u
+/* Indicates that pin #7 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR2_GPIO_PRT_IO7 1u
+/* Indicates port is present in the device */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_PRESENT 1u
+/* Indicates port is either GPIO or SIO (i.e. all GPIO registers present) */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_GPIO 1u
+/* Indicates port is an SIO port (i.e. both GPIO and SIO registers present) */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_SIO 0u
+/* Indicates port is a GPIO port with OVT */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_GPIO_OVT 0u
+/* Indicates port is a GPIO port with OVT reference generator */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_GPIO_OVT_VREFGEN 0u
+/* Indicates port is an AUX port */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_AUX 0u
+/* Indicates that pin #0 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_IO0 1u
+/* Indicates that pin #1 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_IO1 1u
+/* Indicates that pin #2 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_IO2 1u
+/* Indicates that pin #3 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_IO3 1u
+/* Indicates that pin #4 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_IO4 1u
+/* Indicates that pin #5 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_IO5 1u
+/* Indicates that pin #6 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_IO6 1u
+/* Indicates that pin #7 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR3_GPIO_PRT_IO7 1u
+/* Indicates port is present in the device */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_PRESENT 1u
+/* Indicates port is either GPIO or SIO (i.e. all GPIO registers present) */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_GPIO 1u
+/* Indicates port is an SIO port (i.e. both GPIO and SIO registers present) */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_SIO 0u
+/* Indicates port is a GPIO port with OVT */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_GPIO_OVT 0u
+/* Indicates port is a GPIO port with OVT reference generator */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_GPIO_OVT_VREFGEN 0u
+/* Indicates port is an AUX port */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_AUX 0u
+/* Indicates that pin #0 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_IO0 1u
+/* Indicates that pin #1 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_IO1 1u
+/* Indicates that pin #2 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_IO2 1u
+/* Indicates that pin #3 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_IO3 1u
+/* Indicates that pin #4 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_IO4 0u
+/* Indicates that pin #5 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_IO5 0u
+/* Indicates that pin #6 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_IO6 0u
+/* Indicates that pin #7 exists for this port */
+#define IOSS_GPIO_GPIO_PORT_NR4_GPIO_PRT_IO7 0u
+/* Control register to improve IO testing */
+#define IOSS_GPIO_IO_TEST_CTL           1u
+/* Is there a pump in IOSS ? (same as GLOBAL.HAS_PUMP_IN_IOSS) */
+#define IOSS_HSIOM_PUMP                 0u
+/* Number of AMUX splitter cells */
+#define IOSS_HSIOM_AMUX_SPLIT_NR        2u
+/* Number of HSIOM ports in device (same as GPIO.GPIO_PRT_NR) */
+#define IOSS_HSIOM_HSIOM_PORT_NR        5u
+/* Indicates that pin #0 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR0_HSIOM_PRT_IO0 1u
+/* Indicates that pin #1 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR0_HSIOM_PRT_IO1 1u
+/* Indicates that pin #2 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR0_HSIOM_PRT_IO2 0u
+/* Indicates that pin #3 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR0_HSIOM_PRT_IO3 0u
+/* Indicates that pin #4 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR0_HSIOM_PRT_IO4 0u
+/* Indicates that pin #5 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR0_HSIOM_PRT_IO5 0u
+/* Indicates that pin #6 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR0_HSIOM_PRT_IO6 0u
+/* Indicates that pin #7 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR0_HSIOM_PRT_IO7 0u
+/* Indicates that pin #0 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR1_HSIOM_PRT_IO0 1u
+/* Indicates that pin #1 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR1_HSIOM_PRT_IO1 1u
+/* Indicates that pin #2 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR1_HSIOM_PRT_IO2 1u
+/* Indicates that pin #3 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR1_HSIOM_PRT_IO3 1u
+/* Indicates that pin #4 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR1_HSIOM_PRT_IO4 1u
+/* Indicates that pin #5 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR1_HSIOM_PRT_IO5 1u
+/* Indicates that pin #6 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR1_HSIOM_PRT_IO6 1u
+/* Indicates that pin #7 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR1_HSIOM_PRT_IO7 1u
+/* Indicates that pin #0 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR2_HSIOM_PRT_IO0 1u
+/* Indicates that pin #1 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR2_HSIOM_PRT_IO1 1u
+/* Indicates that pin #2 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR2_HSIOM_PRT_IO2 1u
+/* Indicates that pin #3 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR2_HSIOM_PRT_IO3 1u
+/* Indicates that pin #4 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR2_HSIOM_PRT_IO4 1u
+/* Indicates that pin #5 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR2_HSIOM_PRT_IO5 1u
+/* Indicates that pin #6 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR2_HSIOM_PRT_IO6 1u
+/* Indicates that pin #7 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR2_HSIOM_PRT_IO7 1u
+/* Indicates that pin #0 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR3_HSIOM_PRT_IO0 1u
+/* Indicates that pin #1 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR3_HSIOM_PRT_IO1 1u
+/* Indicates that pin #2 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR3_HSIOM_PRT_IO2 1u
+/* Indicates that pin #3 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR3_HSIOM_PRT_IO3 1u
+/* Indicates that pin #4 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR3_HSIOM_PRT_IO4 1u
+/* Indicates that pin #5 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR3_HSIOM_PRT_IO5 1u
+/* Indicates that pin #6 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR3_HSIOM_PRT_IO6 1u
+/* Indicates that pin #7 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR3_HSIOM_PRT_IO7 1u
+/* Indicates that pin #0 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR4_HSIOM_PRT_IO0 1u
+/* Indicates that pin #1 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR4_HSIOM_PRT_IO1 1u
+/* Indicates that pin #2 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR4_HSIOM_PRT_IO2 1u
+/* Indicates that pin #3 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR4_HSIOM_PRT_IO3 1u
+/* Indicates that pin #4 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR4_HSIOM_PRT_IO4 0u
+/* Indicates that pin #5 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR4_HSIOM_PRT_IO5 0u
+/* Indicates that pin #6 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR4_HSIOM_PRT_IO6 0u
+/* Indicates that pin #7 exists for this port */
+#define IOSS_HSIOM_HSIOM_PORT_NR4_HSIOM_PRT_IO7 0u
+/* Number of PRGIO instances (in 8b ports) */
+#define IOSS_PRGIO_PRGIO_NR             0u
+/* Number of programmable clocks (outputs) */
+#define PERI_PCLK_CLOCK_NR              14u
+/* Number of 8.0 dividers */
+#define PERI_PCLK_DIV_8_NR              6u
+/* Number of 16.0 dividers */
+#define PERI_PCLK_DIV_16_NR             4u
+/* Number of 16.5 (fractional) dividers */
+#define PERI_PCLK_DIV_16_5_NR           4u
+/* Number of 24.5 (fractional) dividers */
+#define PERI_PCLK_DIV_24_5_NR           0u
+/* Divider number width: max(1,roundup(log2(max(DIV_*_NR))) */
+#define PERI_PCLK_DIV_ADDR_WIDTH        3u
+/* Trigger module present (0=No, 1=Yes) */
+#define PERI_TR                         0u
+/* Number of trigger groups */
+#define PERI_TR_GROUP_NR                0u
+/* Externally Clocked capable? (0=No,1=Yes) */
+#define SCB0_EC                         1u
+/* I2C Glitch filters present (0=No, 1=Yes) */
+#define SCB0_GLITCH                     1u
+/* I2C capable? (0=No,1=Yes) */
+#define SCB0_I2C                        1u
+/* I2C Externally Clocked capable? (0=No,1=Yes) */
+#define SCB0_I2C_EC                     1u
+/* I2C Master capable? (0=No, 1=Yes) */
+#define SCB0_I2C_M                      1u
+/* I2C Slave capable? (0=No, 1=Yes) */
+#define SCB0_I2C_S                      1u
+/* I2C Master and Slave capable? (0=No, 1=Yes) */
+#define SCB0_I2C_M_S                    1u
+/* I2C Slave with EC? (0=No, 1=Yes) */
+#define SCB0_I2C_S_EC                   1u
+/* SPI capable? (0=No,1=Yes) */
+#define SCB0_SPI                        1u
+/* SPI Externally Clocked capable? (0=No,1=Yes) */
+#define SCB0_SPI_EC                     1u
+/* SPI Master capable? (0=No, 1=Yes) */
+#define SCB0_SPI_M                      1u
+/* SPI Slave capable? (0=No, 1=Yes) */
+#define SCB0_SPI_S                      1u
+/* SPI Slave with EC? (0=No, 1=Yes) */
+#define SCB0_SPI_S_EC                   1u
+/* UART capable? (0=No,1=Yes) */
+#define SCB0_UART                       1u
+/* UART Flow control? (0=No, 1=Yes) */
+#define SCB0_UART_FLOW                  1u
+/* Number of bits to represent a FIFO address */
+#define SCB0_FF_DATA_NR_LOG2            4u
+/* Number of bits to represent #bytes in FIFO */
+#define SCB0_FF_DATA_NR_LOG2_PLUS1      5u
+/* Number of words in EZ memory */
+#define SCB0_EZ_DATA_NR                 32u
+/* Number of bits to represent #bytes in EZ memory */
+#define SCB0_EZ_DATA_NR_LOG2            5u
+/* Command/response mode capable? (0=No, 1=Yes) */
+#define SCB0_CMD_RESP                   1u
+/* EZ mode capable? (0=No, 1=Yes) */
+#define SCB0_EZ                         1u
+/* Is at least one of EZ or CMD_RESP set to 1? (0=No,1=Yes) */
+#define SCB0_EZ_CMD_RESP                1u
+/* I2C slave with EZ mode (0 = N0, 1= Yes) */
+#define SCB0_I2C_S_EZ                   1u
+/* SPI slave with EZ mode (0 = N0, 1= Yes) */
+#define SCB0_SPI_S_EZ                   1u
+/* Support I2C Fast+ 1MBit/Sec speed (0=No, 1=Yes) */
+#define SCB0_i2C_FAST_PLUS              1u
+/* Set to 1 to add enhancement to tolerate SPI SELECT glitch in SPI slave EC EZ
+   and CMDRESP mode (0=No Enhancement) */
+#define SCB0_M0S8SCB_VER2_SPI_ENHANCEMENT 1u
+/* Set to 1 if IP will instantiate spares (0=None, 1=Max, 2=Min) */
+#define SCB0_SPARE_EN                   1u
+/* Spare Technology choice 1=scs8ls, 2=scs8hd,3=scs8hv(invalid), others reserved */
+#define SCB0_SPARE_STDLIB_CFG           2u
+/* Externally Clocked capable? (0=No,1=Yes) */
+#define SCB1_EC                         1u
+/* I2C Glitch filters present (0=No, 1=Yes) */
+#define SCB1_GLITCH                     1u
+/* I2C capable? (0=No,1=Yes) */
+#define SCB1_I2C                        1u
+/* I2C Externally Clocked capable? (0=No,1=Yes) */
+#define SCB1_I2C_EC                     1u
+/* I2C Master capable? (0=No, 1=Yes) */
+#define SCB1_I2C_M                      1u
+/* I2C Slave capable? (0=No, 1=Yes) */
+#define SCB1_I2C_S                      1u
+/* I2C Master and Slave capable? (0=No, 1=Yes) */
+#define SCB1_I2C_M_S                    1u
+/* I2C Slave with EC? (0=No, 1=Yes) */
+#define SCB1_I2C_S_EC                   1u
+/* SPI capable? (0=No,1=Yes) */
+#define SCB1_SPI                        1u
+/* SPI Externally Clocked capable? (0=No,1=Yes) */
+#define SCB1_SPI_EC                     1u
+/* SPI Master capable? (0=No, 1=Yes) */
+#define SCB1_SPI_M                      1u
+/* SPI Slave capable? (0=No, 1=Yes) */
+#define SCB1_SPI_S                      1u
+/* SPI Slave with EC? (0=No, 1=Yes) */
+#define SCB1_SPI_S_EC                   1u
+/* UART capable? (0=No,1=Yes) */
+#define SCB1_UART                       1u
+/* UART Flow control? (0=No, 1=Yes) */
+#define SCB1_UART_FLOW                  1u
+/* Number of bits to represent a FIFO address */
+#define SCB1_FF_DATA_NR_LOG2            4u
+/* Number of bits to represent #bytes in FIFO */
+#define SCB1_FF_DATA_NR_LOG2_PLUS1      5u
+/* Number of words in EZ memory */
+#define SCB1_EZ_DATA_NR                 32u
+/* Number of bits to represent #bytes in EZ memory */
+#define SCB1_EZ_DATA_NR_LOG2            5u
+/* Command/response mode capable? (0=No, 1=Yes) */
+#define SCB1_CMD_RESP                   1u
+/* EZ mode capable? (0=No, 1=Yes) */
+#define SCB1_EZ                         1u
+/* Is at least one of EZ or CMD_RESP set to 1? (0=No,1=Yes) */
+#define SCB1_EZ_CMD_RESP                1u
+/* I2C slave with EZ mode (0 = N0, 1= Yes) */
+#define SCB1_I2C_S_EZ                   1u
+/* SPI slave with EZ mode (0 = N0, 1= Yes) */
+#define SCB1_SPI_S_EZ                   1u
+/* Support I2C Fast+ 1MBit/Sec speed (0=No, 1=Yes) */
+#define SCB1_i2C_FAST_PLUS              1u
+/* Set to 1 to add enhancement to tolerate SPI SELECT glitch in SPI slave EC EZ
+   and CMDRESP mode (0=No Enhancement) */
+#define SCB1_M0S8SCB_VER2_SPI_ENHANCEMENT 1u
+/* Set to 1 if IP will instantiate spares (0=None, 1=Max, 2=Min) */
+#define SCB1_SPARE_EN                   1u
+/* Spare Technology choice 1=scs8ls, 2=scs8hd,3=scs8hv(invalid), others reserved */
+#define SCB1_SPARE_STDLIB_CFG           2u
+/* Externally Clocked capable? (0=No,1=Yes) */
+#define SCB2_EC                         1u
+/* I2C Glitch filters present (0=No, 1=Yes) */
+#define SCB2_GLITCH                     1u
+/* I2C capable? (0=No,1=Yes) */
+#define SCB2_I2C                        1u
+/* I2C Externally Clocked capable? (0=No,1=Yes) */
+#define SCB2_I2C_EC                     1u
+/* I2C Master capable? (0=No, 1=Yes) */
+#define SCB2_I2C_M                      1u
+/* I2C Slave capable? (0=No, 1=Yes) */
+#define SCB2_I2C_S                      1u
+/* I2C Master and Slave capable? (0=No, 1=Yes) */
+#define SCB2_I2C_M_S                    1u
+/* I2C Slave with EC? (0=No, 1=Yes) */
+#define SCB2_I2C_S_EC                   1u
+/* SPI capable? (0=No,1=Yes) */
+#define SCB2_SPI                        1u
+/* SPI Externally Clocked capable? (0=No,1=Yes) */
+#define SCB2_SPI_EC                     1u
+/* SPI Master capable? (0=No, 1=Yes) */
+#define SCB2_SPI_M                      1u
+/* SPI Slave capable? (0=No, 1=Yes) */
+#define SCB2_SPI_S                      1u
+/* SPI Slave with EC? (0=No, 1=Yes) */
+#define SCB2_SPI_S_EC                   1u
+/* UART capable? (0=No,1=Yes) */
+#define SCB2_UART                       1u
+/* UART Flow control? (0=No, 1=Yes) */
+#define SCB2_UART_FLOW                  1u
+/* Number of bits to represent a FIFO address */
+#define SCB2_FF_DATA_NR_LOG2            4u
+/* Number of bits to represent #bytes in FIFO */
+#define SCB2_FF_DATA_NR_LOG2_PLUS1      5u
+/* Number of words in EZ memory */
+#define SCB2_EZ_DATA_NR                 32u
+/* Number of bits to represent #bytes in EZ memory */
+#define SCB2_EZ_DATA_NR_LOG2            5u
+/* Command/response mode capable? (0=No, 1=Yes) */
+#define SCB2_CMD_RESP                   1u
+/* EZ mode capable? (0=No, 1=Yes) */
+#define SCB2_EZ                         1u
+/* Is at least one of EZ or CMD_RESP set to 1? (0=No,1=Yes) */
+#define SCB2_EZ_CMD_RESP                1u
+/* I2C slave with EZ mode (0 = N0, 1= Yes) */
+#define SCB2_I2C_S_EZ                   1u
+/* SPI slave with EZ mode (0 = N0, 1= Yes) */
+#define SCB2_SPI_S_EZ                   1u
+/* Support I2C Fast+ 1MBit/Sec speed (0=No, 1=Yes) */
+#define SCB2_i2C_FAST_PLUS              1u
+/* Set to 1 to add enhancement to tolerate SPI SELECT glitch in SPI slave EC EZ
+   and CMDRESP mode (0=No Enhancement) */
+#define SCB2_M0S8SCB_VER2_SPI_ENHANCEMENT 1u
+/* Set to 1 if IP will instantiate spares (0=None, 1=Max, 2=Min) */
+#define SCB2_SPARE_EN                   1u
+/* Spare Technology choice 1=scs8ls, 2=scs8hd,3=scs8hv(invalid), others reserved */
+#define SCB2_SPARE_STDLIB_CFG           2u
+/* Externally Clocked capable? (0=No,1=Yes) */
+#define SCB3_EC                         1u
+/* I2C Glitch filters present (0=No, 1=Yes) */
+#define SCB3_GLITCH                     1u
+/* I2C capable? (0=No,1=Yes) */
+#define SCB3_I2C                        1u
+/* I2C Externally Clocked capable? (0=No,1=Yes) */
+#define SCB3_I2C_EC                     1u
+/* I2C Master capable? (0=No, 1=Yes) */
+#define SCB3_I2C_M                      1u
+/* I2C Slave capable? (0=No, 1=Yes) */
+#define SCB3_I2C_S                      1u
+/* I2C Master and Slave capable? (0=No, 1=Yes) */
+#define SCB3_I2C_M_S                    1u
+/* I2C Slave with EC? (0=No, 1=Yes) */
+#define SCB3_I2C_S_EC                   1u
+/* SPI capable? (0=No,1=Yes) */
+#define SCB3_SPI                        1u
+/* SPI Externally Clocked capable? (0=No,1=Yes) */
+#define SCB3_SPI_EC                     1u
+/* SPI Master capable? (0=No, 1=Yes) */
+#define SCB3_SPI_M                      1u
+/* SPI Slave capable? (0=No, 1=Yes) */
+#define SCB3_SPI_S                      1u
+/* SPI Slave with EC? (0=No, 1=Yes) */
+#define SCB3_SPI_S_EC                   1u
+/* UART capable? (0=No,1=Yes) */
+#define SCB3_UART                       1u
+/* UART Flow control? (0=No, 1=Yes) */
+#define SCB3_UART_FLOW                  1u
+/* Number of bits to represent a FIFO address */
+#define SCB3_FF_DATA_NR_LOG2            4u
+/* Number of bits to represent #bytes in FIFO */
+#define SCB3_FF_DATA_NR_LOG2_PLUS1      5u
+/* Number of words in EZ memory */
+#define SCB3_EZ_DATA_NR                 32u
+/* Number of bits to represent #bytes in EZ memory */
+#define SCB3_EZ_DATA_NR_LOG2            5u
+/* Command/response mode capable? (0=No, 1=Yes) */
+#define SCB3_CMD_RESP                   1u
+/* EZ mode capable? (0=No, 1=Yes) */
+#define SCB3_EZ                         1u
+/* Is at least one of EZ or CMD_RESP set to 1? (0=No,1=Yes) */
+#define SCB3_EZ_CMD_RESP                1u
+/* I2C slave with EZ mode (0 = N0, 1= Yes) */
+#define SCB3_I2C_S_EZ                   1u
+/* SPI slave with EZ mode (0 = N0, 1= Yes) */
+#define SCB3_SPI_S_EZ                   1u
+/* Support I2C Fast+ 1MBit/Sec speed (0=No, 1=Yes) */
+#define SCB3_i2C_FAST_PLUS              1u
+/* Set to 1 to add enhancement to tolerate SPI SELECT glitch in SPI slave EC EZ
+   and CMDRESP mode (0=No Enhancement) */
+#define SCB3_M0S8SCB_VER2_SPI_ENHANCEMENT 1u
+/* Set to 1 if IP will instantiate spares (0=None, 1=Max, 2=Min) */
+#define SCB3_SPARE_EN                   1u
+/* Spare Technology choice 1=scs8ls, 2=scs8hd,3=scs8hv(invalid), others reserved */
+#define SCB3_SPARE_STDLIB_CFG           2u
+/* Does this product have the 2 byte address encoding for 8B CalPairs ? */
+#define SFLASH_CALPAIRS_HAVE_2B_ADDRESS 1u
+/* Is this TSG4 ? */
+#define SFLASH_IS_TSG4                  0u
+/* Is this TSG5-M ? */
+#define SFLASH_IS_TSG5M                 0u
+/* Is this TSG5-L ? */
+#define SFLASH_IS_TSG5L                 0u
+/* Does this product have standard SWD placement control ? */
+#define SFLASH_STD_SWD                  1u
+/* Flash Macro 0 has extra rows */
+#define SFLASH_FLASH_M0_XTRA_ROWS       0u
+/* Does this product include BLEDMA256_REVC ? */
+#define SFLASH_HAS_BLEDMA256_REVC       0u
+/* Does this product include CSD (m0s8csd) ? */
+#define SFLASH_HAS_CSDV2                0u
+/* Does this product include CSD (m0s8csdv2) ? (w/ 2nd CSD) */
+#define SFLASH_HAS_CSDV2_2              0u
+/* Does this product include CSD (m0s8csd) ? */
+#define SFLASH_HAS_CSD                  0u
+/* Does this product include SAR (m0s8sar) ? */
+#define SFLASH_HAS_SAR                  0u
+/* Does the product include BLE (m0s8bless)? */
+#define SFLASH_HAS_BLE                  0u
+/* Is Product BLE128 */
+#define SFLASH_IS_BLE128                0u
+/* Is the device PSoC4AL with Copper? */
+#define SFLASH_IS_PSOC4AL_CU            0u
+/* Does the product include Atlas PLL (s8atlasana) */
+#define SFLASH_HAS_ATLAS_PLL            0u
+/* Does this product use SRSSv2 ? */
+#define SFLASH_SRSSV2                   0u
+/* Does this product use SRSS-Lite ? */
+#define SFLASH_SRSSLT                   1u
+/* Does this product use 2 FLASH macros or more ? */
+#define SFLASH_HAS_2FM                  0u
+/* Does this product use 3 FLASH macros or more ? */
+#define SFLASH_HAS_3FM                  0u
+/* Does this product use 4 FLASH macros or more ? */
+#define SFLASH_HAS_4FM                  0u
+/* Does this product have 2 CSDs and based on SRSSv2? */
+#define SFLASH_CSD2_AND_SRSSV2          0u
+/* Remap CSD2 INIT Value out of 8B area */
+#define SFLASH_MOVE_CSD2_INIT_VALUE     0u
+/* Does this product include PACSS (m0s8pacss) ? */
+#define SFLASH_HAS_PACSS                0u
+/* Does this product use Dynamic IMO? */
+#define SFLASH_HAS_DYNAMIC_IMO          0u
+/* SRSSLT will use the NOESD version when set to 1 */
+#define SRSSLT_SRSSLT_NOESD             0u
+/* Number of bits from WDT_MATCH that are ignore in comparison */
+#define SRSSLT_WDT_MATCH_MASK           0u
+/* Connect vddio bus to pad_vddd (0) or pad_vccq_or_vddio (1) */
+#define SRSSLT_HAS_VDDIO_PAD            1u
+/* Number of counters per IP (1..8) */
+#define TCPWM_CNT_NR                    2u
+/* Set to 1 if IP will instantiate spares (0=None, 1=Max, 2=Min) */
+#define TCPWM_SPARE_EN                  2u
+/* Spare Technology choice 1=scs8ls, 2=scs8hd,3=scs8hv(invalid), others reserved */
+#define TCPWM_SPARE_STDLIB_CFG          2u
+/* Spare cell Library selection 1=LS,2=HD,3=HV */
+#define USBPD0_SPARE_STDLIB_CFG         2u
+/* Spare Cell Enable */
+#define USBPD0_SPARE_EN                 1u
+/* First VCONN_SW capable? (0=No,1=Yes) */
+#define USBPD0_VCONN_SW_EN              0u
+/* VCONN Termination enabled? */
+#define USBPD0_VCONN_TERM_EN            0u
+/* VCONN_SW_EN OR VCONN_TERM_EN */
+#define USBPD0_VCONN_EN                 0u
+/* Enable one s8usbpd 300ma_sw_top */
+#define USBPD0_FET_300_EN               1u
+/* s8usbpd current/voltage reference capable (0=No, 1=Yes) */
+#define USBPD0_DPSLP_REF_EN             1u
+/* s8usbpd pump capable (0=No, 1=Yes) */
+#define USBPD0_CPUMP_EN                 1u
+/* Used for CCG4P The following s8usbpd_ver2 public cells along with their
+   logic/configuration registers and Wakeup interrupts is removed: 1:
+   s8usbpd_chgdet_top 2: s8usbpd_sbu_sw_top 3: s8usbpd_vbus_dischg_top 4:
+   s8usbpd_vddd_sw_top 5: s8usbpd_20vreg_top 6: s8usbpd_esd_vbus_iec 7:
+   s8usbpd_ngdo_top 8: s8usbpd_csa_top 9: s8usbpd_uvov_top */
+#define USBPD0_M0S8USBPD_VER2_phase1    1u
+/* Spare cell Library selection 1=LS,2=HD,3=HV */
+#define USBPD1_SPARE_STDLIB_CFG         2u
+/* Spare Cell Enable */
+#define USBPD1_SPARE_EN                 1u
+/* First VCONN_SW capable? (0=No,1=Yes) */
+#define USBPD1_VCONN_SW_EN              0u
+/* VCONN Termination enabled? */
+#define USBPD1_VCONN_TERM_EN            0u
+/* VCONN_SW_EN OR VCONN_TERM_EN */
+#define USBPD1_VCONN_EN                 0u
+/* Enable one s8usbpd 300ma_sw_top */
+#define USBPD1_FET_300_EN               1u
+/* s8usbpd current/voltage reference capable (0=No, 1=Yes) */
+#define USBPD1_DPSLP_REF_EN             0u
+/* s8usbpd pump capable (0=No, 1=Yes) */
+#define USBPD1_CPUMP_EN                 0u
+/* Used for CCG4P The following s8usbpd_ver2 public cells along with their
+   logic/configuration registers and Wakeup interrupts is removed: 1:
+   s8usbpd_chgdet_top 2: s8usbpd_sbu_sw_top 3: s8usbpd_vbus_dischg_top 4:
+   s8usbpd_vddd_sw_top 5: s8usbpd_20vreg_top 6: s8usbpd_esd_vbus_iec 7:
+   s8usbpd_ngdo_top 8: s8usbpd_csa_top 9: s8usbpd_uvov_top */
+#define USBPD1_M0S8USBPD_VER2_phase1    1u
+/* Number of words in EZ memory */
+#define SCB_EZ_DATA_NR                  32u
+
+#endif /* _PMG1B2_CONFIG_H_ */
+
+
+/* [] END OF FILE */

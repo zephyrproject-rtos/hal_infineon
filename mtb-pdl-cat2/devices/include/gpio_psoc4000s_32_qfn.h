@@ -1,14 +1,10 @@
 /***************************************************************************//**
-* \file gpio_psoc4000s_32_qfn.h
-*
-* \brief
 * PSOC4000S device GPIO header for 32-QFN package
 *
 ********************************************************************************
 * \copyright
-* (c) (2016-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
-*
+* (c) 2016-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 * SPDX-License-Identifier: Apache-2.0
 *
 * Licensed under the Apache License, Version 2.0 (the "License");
@@ -183,12 +179,12 @@ typedef enum
 #define CSD_CMODPADD_PIN                2u
 #define CSD_CMODPADS_PORT               4u
 #define CSD_CMODPADS_PIN                2u
+#define CSD_CSHIELDPADS_PORT            4u
+#define CSD_CSHIELDPADS_PIN             1u
 #define CSD_CSH_TANKPADD_PORT           4u
 #define CSD_CSH_TANKPADD_PIN            3u
 #define CSD_CSH_TANKPADS_PORT           4u
 #define CSD_CSH_TANKPADS_PIN            3u
-#define CSD_CSHIELDPADS_PORT            4u
-#define CSD_CSHIELDPADS_PIN             1u
 #define CSD_VREF_EXT_PORT               4u
 #define CSD_VREF_EXT_PIN                0u
 #define LPCOMP_IN_N0_PORT               0u

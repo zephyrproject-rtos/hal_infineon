@@ -1,13 +1,13 @@
 /***************************************************************************//**
 * \file cy_usbpd_phy.c
-* \version 2.110
+* \version 2.120
 *
 * The source file of the USBPD Transceiver driver.
 *
 ********************************************************************************
 * \copyright
-* (c) (2022 - 2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
+* (c) 2022-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 *
 * SPDX-License-Identifier: Apache-2.0
 *
@@ -19,7 +19,7 @@
 *
 * Unless required by applicable law or agreed to in writing, software
 * distributed under the License is distributed on an "AS IS" BASIS,
-* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either expressed or implied.
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 * See the License for the specific language governing permissions and
 * limitations under the License.
 *******************************************************************************/
@@ -69,7 +69,7 @@
 
 
 /* Recommended CC transceiver settings for various PMG1 devices. */
-#if defined(CY_DEVICE_CCG3)
+#if (defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3))
 
 #define RX_CNT_MAX_CFG                  (RX_CNT_MAX_VAL << PDSS_RX_CC_RX_CNT_MAX_POS)
 #define RX_UI_BOUNDARY_DELTA_CFG        (RX_UI_BOUNDARY_DELTA_VAL << PDSS_RX_CC_RX_UI_BOUNDARY_DELTA_POS)
@@ -86,7 +86,7 @@
                                           PDSS_RX_SOP_GOOD_CRC_EN_CTRL_EXT_TX_SEND_PRIME_SOP_GOOD_CRC_EN |      \
                                           PDSS_RX_SOP_GOOD_CRC_EN_CTRL_EXT_TX_SEND_DBL_PRIME_SOP_GOOD_CRC_EN)
 
-#endif /* defined(CY_DEVICE_CCG3) */
+#endif /* defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3) */
 
 #if (defined(CY_DEVICE_CCG3PA) || defined(CY_DEVICE_CCG6) || defined(CY_DEVICE_PMG1S3) || defined(CY_DEVICE_CCG6DF_CFP) || defined(CY_DEVICE_CCG7D) || defined(CY_DEVICE_CCG7S) || defined(CY_DEVICE_SERIES_WLC1))
 

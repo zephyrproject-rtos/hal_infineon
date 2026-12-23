@@ -1,13 +1,13 @@
 /***************************************************************************//**
 * \file cy_usbpd_bch.h
-* \version 2.110
+* \version 2.120
 *
 * Header file for legacy charging feature of USBPD PDL.
 *
 ********************************************************************************
 * \copyright
-* (c) (2021-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
+* (c) 2021-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 *
 * SPDX-License-Identifier: Apache-2.0
 *

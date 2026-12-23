@@ -1,14 +1,10 @@
 /***************************************************************************//**
-* \file cy8c4147lce_hv423.h
-*
-* \brief
 * CY8C4147LCE-HV423 device header
 *
 ********************************************************************************
 * \copyright
-* (c) (2016-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
-*
+* (c) 2016-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 * SPDX-License-Identifier: Apache-2.0
 *
 * Licensed under the Apache License, Version 2.0 (the "License");
@@ -151,7 +147,7 @@ typedef enum {
 #define CY_DEVICE_PSOC4HV144K
 #define CY_DEVICE_SERIES_PSOC_4_HV_PA_144K
 #define CY_SILICON_ID                   0x320B11C2UL
-#define CY_HF_CLK_MAX_FREQ              48000000UL
+#define CY_HF_CLK_MAX_FREQ              49152000UL
 
 
 #include "system_cat2.h"

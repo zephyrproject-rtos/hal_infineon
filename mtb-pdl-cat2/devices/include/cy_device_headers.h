@@ -1,14 +1,10 @@
 /***************************************************************************//**
-* \file cy_device_headers.h
-*
-* \brief
 * Common header file to be included by the drivers.
 *
 ********************************************************************************
 * \copyright
-* (c) (2016-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
-*
+* (c) 2016-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 * SPDX-License-Identifier: Apache-2.0
 *
 * Licensed under the Apache License, Version 2.0 (the "License");
@@ -875,6 +871,18 @@
     #include "cy8c4147lde_s463.h"
 #elif defined (CY8C4147LDE_S473)
     #include "cy8c4147lde_s473.h"
+#elif defined (CY8C4147AZQ_S445I)
+    #include "cy8c4147azq_s445i.h"
+#elif defined (CY8C4147AZQ_S455I)
+    #include "cy8c4147azq_s455i.h"
+#elif defined (CY8C4145ZZI_S401T)
+    #include "cy8c4145zzi_s401t.h"
+#elif defined (CY8C4145LQI_S401T)
+    #include "cy8c4145lqi_s401t.h"
+#elif defined (CY8C4145ZZQ_S401T)
+    #include "cy8c4145zzq_s401t.h"
+#elif defined (CY8C4145LQQ_S401T)
+    #include "cy8c4145lqq_s401t.h"
 #elif defined (CY8C4724FNI_S402)
     #include "cy8c4724fni_s402.h"
 #elif defined (CY8C4724LQI_S401)
@@ -1463,6 +1471,14 @@
     #include "cy8c4046lqq_t412.h"
 #elif defined (CY8C4046ZZI_T451)
     #include "cy8c4046zzi_t451.h"
+#elif defined (CY8C4046ZZQ_T451)
+    #include "cy8c4046zzq_t451.h"
+#elif defined (CY8C4046ZZQ_T411)
+    #include "cy8c4046zzq_t411.h"
+#elif defined (CY8C4046ZZI_T411)
+    #include "cy8c4046zzi_t411.h"
+#elif defined (CY8C4046FNI_T412B)
+    #include "cy8c4046fni_t412b.h"
 #elif defined (CY8C4045LQE_T1)
     #include "cy8c4045lqe_t1.h"
 #elif defined (CY8C4046LQE_T1)
@@ -1551,6 +1567,12 @@
     #include "cy8c4147azq_t415.h"
 #elif defined (CY8C4147AZQ_T455)
     #include "cy8c4147azq_t455.h"
+#elif defined (CY8C4147AZQ_T413)
+    #include "cy8c4147azq_t413.h"
+#elif defined (CY8C4148AZQ_T513)
+    #include "cy8c4148azq_t513.h"
+#elif defined (CY8C4148AZQ_T515)
+    #include "cy8c4148azq_t515.h"
 #elif defined (CYPM1011_24LQXI)
     #include "cypm1011_24lqxi.h"
 #elif defined (CYPM1111_40LQXIT)
@@ -1569,6 +1591,8 @@
     #include "cypm1116_48lqxi.h"
 #elif defined (CYPM1321_97BZXIT)
     #include "cypm1321_97bzxit.h"
+#elif defined (CYPM1216_68LQXI)
+    #include "cypm1216_68lqxi.h"
 #elif defined (CYPD7291_68LDXS)
     #include "cypd7291_68ldxs.h"
 #elif defined (CYPD7299_68LDXS)
@@ -1583,6 +1607,14 @@
     #include "cypd7274_68lqxq.h"
 #elif defined (CYPD7275_68LQXQ)
     #include "cypd7275_68lqxq.h"
+#elif defined (CYPD7294_68BFXS)
+    #include "cypd7294_68bfxs.h"
+#elif defined (CYPD7295_68BFXS)
+    #include "cypd7295_68bfxs.h"
+#elif defined (CYPD7296_68BFXS)
+    #include "cypd7296_68bfxs.h"
+#elif defined (CYPD7297_68BFXS)
+    #include "cypd7297_68bfxs.h"
 #elif defined (CYPD7191_40LDXS)
     #include "cypd7191_40ldxs.h"
 #elif defined (CYPD7171_40LQXQ)
@@ -1605,6 +1637,8 @@
     #include "cypd7195_40bfxs.h"
 #elif defined (CYPD7196_40BFXS)
     #include "cypd7196_40bfxs.h"
+#elif defined (CYPD7197_40BFXS)
+    #include "cypd7197_40bfxs.h"
 #elif defined (CYPD8225_97BZXIT)
     #include "cypd8225_97bzxit.h"
 #elif defined (CYPD8125_48LDXI)
@@ -1889,6 +1923,20 @@
     #include "cy8c4147lce_hv413.h"
 #elif defined (CY8C4147LCE_HV423)
     #include "cy8c4147lce_hv423.h"
+#elif defined (CY8C4147LCE_HV453)
+    #include "cy8c4147lce_hv453.h"
+#elif defined (CY8C4147LDE_HV504)
+    #include "cy8c4147lde_hv504.h"
+#elif defined (CY8C4147LDE_HV534)
+    #include "cy8c4147lde_hv534.h"
+#elif defined (CY8C4147LDE_HV604)
+    #include "cy8c4147lde_hv604.h"
+#elif defined (CY8C4147LDE_HV634)
+    #include "cy8c4147lde_hv634.h"
+#elif defined (CY8C4147LDE_HV704)
+    #include "cy8c4147lde_hv704.h"
+#elif defined (CY8C4147LDE_HV734)
+    #include "cy8c4147lde_hv734.h"
 #else
     #error Undefined part number. Consider updating PDL via ModusToolbox Library Manager to resolve the issue.
 #endif

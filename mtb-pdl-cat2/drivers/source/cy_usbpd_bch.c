@@ -1,14 +1,14 @@
 /***************************************************************************//**
 * \file cy_usbpd_bch.c
-* \version 2.110
+* \version 2.120
 *
 * Provides implementation of legacy battery charging support functions using
 * the USBPD IP.
 *
 ********************************************************************************
 * \copyright
-* (c) (2021-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
+* (c) 2021-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 *
 * SPDX-License-Identifier: Apache-2.0
 *
@@ -30,7 +30,7 @@
 
 #if (defined(CY_IP_MXUSBPD) || defined(CY_IP_M0S8USBPD))
 
-#if (!defined(CY_DEVICE_CCG6DF_CFP))
+#if (!defined(CY_DEVICE_CCG6DF_CFP) && !defined(CY_DEVICE_CCG4PD3))
 #include <cy_usbpd_defines.h>
 #include <cy_usbpd_bch.h>
 #include <cy_usbpd_common.h>
@@ -3742,6 +3742,6 @@ bool Cy_USBPD_Bch_Is_Cdp_SmBusy(cy_stc_usbpd_context_t *context)
     return (cdp_busy);
 }
 #endif /* (defined(CCG_CDP_EN) && BATTERY_CHARGING_ENABLE) */
-#endif /* (!defined(CY_DEVICE_CCG6DF_CFP)) */
+#endif /* (!defined(CY_DEVICE_CCG6DF_CFP) && !defined(CY_DEVICE_CCG4PD3)) */
 #endif /* (defined(CY_IP_MXUSBPD) || defined(CY_IP_M0S8USBPD)) */
 /* [] END OF FILE */

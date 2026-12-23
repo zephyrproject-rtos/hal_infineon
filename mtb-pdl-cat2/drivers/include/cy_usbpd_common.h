@@ -1,13 +1,13 @@
 /***************************************************************************//**
 * \file cy_usbpd_common.h
-* \version 2.110
+* \version 2.120
 *
 * Provides Common Header File of the USBPD driver.
 *
 ********************************************************************************
 * \copyright
-* (c) (2021-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
+* (c) 2021-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 *
 * SPDX-License-Identifier: Apache-2.0
 *
@@ -1005,9 +1005,18 @@ typedef struct
      *  0 - Disable */
     uint8_t enable;
 
+#if defined(CY_DEVICE_CCG6DF_CFP)
+
+    /** VCONN OCP Configurable Value in 50 mA */
+    uint8_t configurable_value;
+
+#else /* !defined(CY_DEVICE_CCG6DF_CFP) */
+
     /** Current threshold percentage (0-100) above the contract current to
      * trigger fault. */
     uint8_t threshold;
+    
+#endif /* defined(CY_DEVICE_CCG6DF_CFP) */
 
     /** Fault event debounce period in ms (0-255) */
     uint8_t debounce;
