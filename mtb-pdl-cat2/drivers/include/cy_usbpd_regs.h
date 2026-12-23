@@ -1,13 +1,13 @@
 /***************************************************************************//**
 * \file cy_usbpd_regs.h
-* \version 2.110
+* \version 2.120
 *
 * Generic device specific USBPD register header definition.
 *
 ********************************************************************************
 * \copyright
-* (c) (2022 - 2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
+* (c) 2022-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 *
 * SPDX-License-Identifier: Apache-2.0
 *
@@ -49,6 +49,9 @@
 
 #elif defined(CY_DEVICE_CCG7S) 
 #include "cy_usbpd_ccg7s_regs.h"
+
+#elif defined(CY_DEVICE_SERIES_PMG1B2)
+#include "cy_usbpd_pmg1b2_regs.h"
 
 #else
 /* Do nothing */

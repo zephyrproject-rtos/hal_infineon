@@ -1,14 +1,10 @@
 /***************************************************************************//**
-* \file gpio_ccg7s_40_lga.h
-*
-* \brief
 * CCG7S device GPIO header for 40-LGA package
 *
 ********************************************************************************
 * \copyright
-* (c) (2016-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
-*
+* (c) 2016-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 * SPDX-License-Identifier: Apache-2.0
 *
 * Licensed under the Apache License, Version 2.0 (the "License");
@@ -121,10 +117,6 @@ typedef enum
 #define P3_1_AMUXSEGMENT                AMUXBUS_AMUXBUS_A
 
 /* Analog Connections */
-#define PASS0_SAR_EXT_VREF0_PORT        2u
-#define PASS0_SAR_EXT_VREF0_PIN         2u
-#define PASS0_SAR_EXT_VREF1_PORT        2u
-#define PASS0_SAR_EXT_VREF1_PIN         2u
 #define PASS0_SARMUX_PADS0_PORT         1u
 #define PASS0_SARMUX_PADS0_PIN          0u
 #define PASS0_SARMUX_PADS1_PORT         1u
@@ -135,6 +127,10 @@ typedef enum
 #define PASS0_SARMUX_PADS3_PIN          3u
 #define PASS0_SARMUX_PADS4_PORT         1u
 #define PASS0_SARMUX_PADS4_PIN          4u
+#define PASS0_SAR_EXT_VREF0_PORT        2u
+#define PASS0_SAR_EXT_VREF0_PIN         2u
+#define PASS0_SAR_EXT_VREF1_PORT        2u
+#define PASS0_SAR_EXT_VREF1_PIN         2u
 #define USBPD0_PAD_BAT2GND_PULLDN_PORT  0u
 #define USBPD0_PAD_BAT2GND_PULLDN_PIN   5u
 #define USBPD0_PAD_LSCSA_INP0_PORT      0u

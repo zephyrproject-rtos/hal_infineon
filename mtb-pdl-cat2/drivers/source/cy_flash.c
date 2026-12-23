@@ -1,14 +1,14 @@
 /***************************************************************************//**
 * \file cy_flash.c
-* \version 1.30
+* \version 1.30.1
 *
 * \brief
 * Provides the public functions for the API for the Flash driver.
 *
 ********************************************************************************
 * \copyright
-* (c) (2016-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
+* (c) 2016-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 *
 * SPDX-License-Identifier: Apache-2.0
 *
@@ -23,7 +23,6 @@
 * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 * See the License for the specific language governing permissions and
 * limitations under the License.
-*
 *******************************************************************************/
 #include "cy_flash.h"
 #include "cy_sysclk.h"
@@ -185,10 +184,9 @@ static uint32_t Cy_Flash_GetMacroNumFromRowNum(uint32_t rowNum)
 *
 * This API will automatically enable IMO and modify the clock settings for the
 * device. Writing to Flash requires 48 MHz IMO and changes be made to the HFCLK
-* settings. The configuration is restored before returning. HFCLK will have
-* several frequency changes during the operation of this API between a minimum
-* frequency of the current IMO frequency divided by 8 and a maximum frequency of
-* 12 MHz. This will impact the operation of most of the hardware in the device.
+* settings. The configuration is restored before returning. The modified clock
+* settings impact the operation of most of the hardware in the device while the
+* write operation is in progress.
 *
 * \param rowAddr Address of the Flash or Supervisory Flash row to which the data
 * needs to be written. The address shall be aligned to the beginning of the row.
@@ -308,24 +306,8 @@ cy_en_flashdrv_status_t Cy_Flash_WriteRow(uint32_t rowAddr, const uint32_t* data
 * This API will automatically enable IMO and modify the clock settings for the
 * device. Writing to Flash requires 48 MHz IMO and changes be made to the HFCLK
 * settings. The configuration is restored to original configuration by calling
-* \ref Cy_Flash_IsOperationComplete(). HFCLK will have several frequency changes
-* during the operation of these API between a minimum frequency of the current
-* IMO frequency divided by 8 and a maximum frequency of 12 MHz. This will impact
-* the operation of most of the hardware in the device.
-*
-* This API will automatically enable IMO and modify the clock settings for the
-* device. Writing to Flash requires 48 MHz IMO and changes be made to the HFCLK
-* settings. The configuration is restored to original configuration by calling
-* \ref Cy_Flash_IsOperationComplete(). HFCLK will have several frequency
-* changes during the operation of this API and \ref Cy_Flash_IsOperationComplete()
-* API between a minimum frequency of the current IMO frequency divided by 8 and
-* a maximum frequency of 12 MHz. This will impact the operation of most of the
-* hardware in the device.
-*
-* The devices require HFCLK to be sourced by 48 MHz IMO during Flash write.
-* The IMO must be enabled before calling this function. This API will modify
-* IMO configuration; it can be later restored to original configuration by
-* calling \ref Cy_Flash_IsOperationComplete().
+* \ref Cy_Flash_IsOperationComplete(). The modified clock settings impact the
+* operation of most of the hardware in the device until they are restored.
 *
 * The non-blocking write row API \ref Cy_Flash_StartWrite() requires
 * \ref Cy_Flash_ResumeWrite() to be called 3 times to complete the write. This

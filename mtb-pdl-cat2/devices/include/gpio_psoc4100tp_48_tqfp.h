@@ -1,14 +1,10 @@
 /***************************************************************************//**
-* \file gpio_psoc4100tp_48_tqfp.h
-*
-* \brief
 * PSOC4100Tp device GPIO header for 48-TQFP package
 *
 ********************************************************************************
 * \copyright
-* (c) (2016-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
-*
+* (c) 2016-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 * SPDX-License-Identifier: Apache-2.0
 *
 * Licensed under the Apache License, Version 2.0 (the "License");
@@ -274,10 +270,6 @@ typedef enum
 #define MSCLP_CMOD2PADD_CREF_PIN        1u
 #define MSCLP_CMOD2PADS_PORT            1u
 #define MSCLP_CMOD2PADS_PIN             1u
-#define PASS0_SAR_EXT_VREF0_PORT        1u
-#define PASS0_SAR_EXT_VREF0_PIN         7u
-#define PASS0_SAR_EXT_VREF1_PORT        1u
-#define PASS0_SAR_EXT_VREF1_PIN         7u
 #define PASS0_SARMUX_PADS0_PORT         2u
 #define PASS0_SARMUX_PADS0_PIN          0u
 #define PASS0_SARMUX_PADS1_PORT         2u
@@ -294,6 +286,10 @@ typedef enum
 #define PASS0_SARMUX_PADS6_PIN          6u
 #define PASS0_SARMUX_PADS7_PORT         2u
 #define PASS0_SARMUX_PADS7_PIN          7u
+#define PASS0_SAR_EXT_VREF0_PORT        1u
+#define PASS0_SAR_EXT_VREF0_PIN         7u
+#define PASS0_SAR_EXT_VREF1_PORT        1u
+#define PASS0_SAR_EXT_VREF1_PIN         7u
 #define SRSS_ADFT_POR_PAD_HV_PORT       0u
 #define SRSS_ADFT_POR_PAD_HV_PIN        4u
 #define WCO_WCO_IN_PORT                 0u

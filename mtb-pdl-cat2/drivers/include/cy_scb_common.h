@@ -1,13 +1,13 @@
 /***************************************************************************//**
 * \file cy_scb_common.h
-* \version 4.70
+* \version 4.80
 *
 * Provides common API declarations of the SCB driver.
 *
 ********************************************************************************
 * \copyright
-* (c) (2016-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
+* (c) 2016-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 *
 * SPDX-License-Identifier: Apache-2.0
 *
@@ -58,6 +58,14 @@
 *******************************************************************************
 * <table class="doxtable">
 *   <tr><th>Version</th><th>Changes</th><th>Reason for Change</th></tr>
+*   <tr>
+*     <td>4.80</td>
+*     <td>EZI2C: Configured the default I2C low-phase oversampling value to
+*         meet the slave tSU-DAT timing requirement after clock stretching.
+*         Added \ref Cy_SCB_SetI2CLowPhaseOversample() to configure a custom
+*         low-phase oversampling value.</td>
+*     <td>Bug fix and API improvement.</td>
+*   </tr>
 *   <tr>
 *     <td>4.70</td>
 *     <td>EZI2C: Fixed issue with the address being interpreted as a data byte if
@@ -339,6 +347,8 @@ __STATIC_INLINE bool     Cy_SCB_IsTxComplete  (CySCB_Type const *base);
 __STATIC_INLINE void     Cy_SCB_ClearTxFifo   (CySCB_Type *base);
 
 __STATIC_INLINE void     Cy_SCB_SetByteMode(CySCB_Type *base, bool byteMode);
+__STATIC_INLINE void     Cy_SCB_SetI2CLowPhaseOversample(CySCB_Type *base,
+                                                          uint32_t lowPhaseOvs);
 
 __STATIC_INLINE uint32_t Cy_SCB_GetInterruptCause(CySCB_Type const *base);
 
@@ -422,7 +432,7 @@ __STATIC_INLINE uint32_t Cy_SCB_GetRxFifoLevel   (CySCB_Type const *base);
 #define CY_SCB_DRV_VERSION_MAJOR    (4)
 
 /** Driver minor version */
-#define CY_SCB_DRV_VERSION_MINOR    (70)
+#define CY_SCB_DRV_VERSION_MINOR    (80)
 
 /** SCB driver identifier */
 #define CY_SCB_ID           CY_PDL_DRV_ID(0x2AU)
@@ -838,6 +848,7 @@ __STATIC_INLINE uint32_t Cy_SCB_GetRxFifoLevel   (CySCB_Type const *base);
 #define CY_SCB_IS_I2C_ADDR_VALID(addr)              ( (0U == ((addr) & 0x80U)) )
 #define CY_SCB_IS_BUFFER_VALID(buffer, size)        ( (NULL != (buffer)) && ((size) > 0UL) )
 #define CY_SCB_IS_I2C_BUFFER_VALID(buffer, size)    ( (0UL == (size)) ? true : (NULL != (buffer)) )
+#define CY_SCB_I2C_LOW_PHASE_OVS_MAX                (15UL)
 /** \endcond */
 
 /** \} group_scb_common_macros */
@@ -1116,6 +1127,37 @@ __STATIC_INLINE void Cy_SCB_SetByteMode(CySCB_Type *base, bool byteMode)
         SCB_CTRL(base) |= _VAL2FLD(SCB_CTRL_MEM_WIDTH, CY_SCB_CTRL_MEM_WIDTH_HALFWORD);
     }
 #endif /* CY_IP_M0S8SCB */
+}
+
+
+/*******************************************************************************
+* Function Name: Cy_SCB_SetI2CLowPhaseOversample
+****************************************************************************//**
+*
+* Sets the I2C low-phase oversampling value.
+*
+* In I2C slave mode, this value defines the number of SCB clock cycles used
+* for the tSU-DAT timing between ACK/NACK or data becoming ready and the
+* release of SCL after slave clock stretching. In I2C master mode, the value
+* defines the low phase oversampling value.
+*
+* \param base
+* The pointer to the SCB instance.
+*
+* \param lowPhaseOvs
+* The value written to the LOW_PHASE_OVS field. The valid range is 0 to 15.
+* The resulting number of SCB clock cycles is lowPhaseOvs + 1.
+*
+* \note
+* This function should be called only while the SCB block is disabled.
+*
+*******************************************************************************/
+__STATIC_INLINE void Cy_SCB_SetI2CLowPhaseOversample(CySCB_Type *base,
+                                                      uint32_t lowPhaseOvs)
+{
+    CY_ASSERT_L2(lowPhaseOvs <= CY_SCB_I2C_LOW_PHASE_OVS_MAX);
+
+    CY_REG32_CLR_SET(SCB_I2C_CTRL(base), SCB_I2C_CTRL_LOW_PHASE_OVS, lowPhaseOvs);
 }
 
 

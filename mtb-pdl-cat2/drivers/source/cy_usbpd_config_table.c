@@ -1,14 +1,14 @@
 /***************************************************************************//**
 * \file cy_usbpd_config_table.c
-* \version 2.110
+* \version 2.120
 *
 * This file specifies helper functions to retrieve Configuration table data
 * present in flash for various supported devices.
 *
 ********************************************************************************
 * \copyright
-* (c) (2022 - 2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
+* (c) 2022-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 *
 * SPDX-License-Identifier: Apache-2.0
 *

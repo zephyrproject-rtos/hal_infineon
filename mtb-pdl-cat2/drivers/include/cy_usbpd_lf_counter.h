@@ -1,13 +1,13 @@
 /***************************************************************************//**
 * \file cy_usbpd_lf_counter.h
-* \version 2.110
+* \version 2.120
 *
 * Provides API declarations of the USBPD LF Counter driver.
 *
 ********************************************************************************
 * \copyright
-* (c) (2023-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
+* (c) 2023-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 *
 * SPDX-License-Identifier: Apache-2.0
 *

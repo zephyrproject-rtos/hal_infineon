@@ -1,13 +1,13 @@
 /***************************************************************************//**
 * \file cy_usbpd_vbus_ctrl.c
-* \version 2.110
+* \version 2.120
 *
 * The source file of the USBPD VBUS Control driver.
 *
 ********************************************************************************
 * \copyright
-* (c) (2021-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
+* (c) 2021-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 *
 * SPDX-License-Identifier: Apache-2.0
 *
@@ -19,7 +19,7 @@
 *
 * Unless required by applicable law or agreed to in writing, software
 * distributed under the License is distributed on an "AS IS" BASIS,
-* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either expressed or implied.
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 * See the License for the specific language governing permissions and
 * limitations under the License.
 *******************************************************************************/
@@ -292,6 +292,21 @@ static uint16_t system_get_clk_filt_sel(uint8_t port, uint16_t filt_debounce)
 
 #endif /* defined(CY_DEVICE_CCG6DF_CFP) */
 
+#if defined(PDL_VCONN_OCP_ENABLE)
+#if defined(CY_DEVICE_CCG6DF_CFP)
+
+/* Offset value to substract from VCONN OCP Configuration Value. */
+#define VCONN_OCP_CONFIG_VALUE_ADJUST   (6u)
+
+/* VCONN OCP Configuration Value Mask. */
+#define VCONN_OCP_CONFIG_VALUE_MASK     (0xFFFFFF0Fu)
+
+/* VCONN OCP Configuration Value Position. */
+#define VCONN_OCP_CONFIG_VALUE_POS      (4u)
+
+#endif /* defined(CY_DEVICE_CCG6DF_CFP) */
+#endif /* PDL_VCONN_OCP_ENABLE */
+
 #define MAX_OCP_DEBOUNCE_CYCLES         (0x20U)
 
 void Cy_USBPD_SetRefgenVoltage(cy_stc_usbpd_context_t *context, uint8_t vrefSel, uint8_t vrefSelPos);
@@ -333,9 +348,9 @@ cy_en_usbpd_status_t Cy_USBPD_Adc_Init(cy_stc_usbpd_context_t *context, cy_en_us
 
     pd = context->base;
 
-#if defined(CY_DEVICE_CCG3)
+#if (defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3))
     uint16_t retVal = 0U;
-#endif /* defined(CY_DEVICE_CCG3) */
+#endif /* defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3) */
 #if defined (CY_DEVICE_CCG3PA)
     context->vbusDetachAdcInp = CY_USBPD_ADC_INPUT_AMUX_B;
     context->vbusDetachAdcId = CY_USBPD_ADC_ID_1;
@@ -360,7 +375,7 @@ cy_en_usbpd_status_t Cy_USBPD_Adc_Init(cy_stc_usbpd_context_t *context, cy_en_us
     pd->adc_ctrl = PDSS_ADC_CTRL_ADC_ISO_N | PDSS_ADC_CTRL_PD_LV;
 #endif /* (defined(CY_DEVICE_CCG6) || defined(CY_DEVICE_CCG6DF) || defined(CY_DEVICE_PMG1S3) || defined(CY_DEVICE_CCG6DF_CFP)) */
 
-#if defined(CY_DEVICE_CCG3)
+#if (defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3))
     context->adcRefVddd[adcId] = true;
     context->adcVdddMv[adcId]  = PD_ADC_DEFAULT_VDDD_VOLT_MV;
 
@@ -390,7 +405,7 @@ cy_en_usbpd_status_t Cy_USBPD_Adc_Init(cy_stc_usbpd_context_t *context, cy_en_us
 #else
     context->vbusMonDiv        = VBUS_MON_DIV_8P_VAL;
 #endif /* defined(CY_DEVICE_PMG1S3) || defined(CY_DEVICE_CCG6DF_CFP) */
-#endif /* defined(CY_DEVICE_CCG3) */
+#endif /* defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3)*/
 
     return CY_USBPD_STAT_SUCCESS;
 }
@@ -581,7 +596,7 @@ cy_en_usbpd_status_t Cy_USBPD_Adc_FreeRunCtrl(cy_stc_usbpd_context_t *context, c
     /* Configure ADC */
     pd->adc_ctrl[adcId] = regVal | PDSS_ADC_CTRL_ADC_ISO_N |
             (((uint32_t)input << PDSS_ADC_CTRL_VSEL_POS) & PDSS_ADC_CTRL_VSEL_MASK);
-#endif /* defined(CY_DEVICE_CCG3PA) */
+#endif /* defined(CY_DEVICE_CCG3PA) || defined(CY_DEVICE_CCG7D) || defined(CY_DEVICE_CCG7S)|| defined(CY_DEVICE_SERIES_WLC1)|| defined(CY_DEVICE_PAG2S)*/
 
 #if (defined(CY_DEVICE_CCG6) || defined(CY_DEVICE_CCG6DF) || defined(CY_DEVICE_PMG1S3) || defined(CY_DEVICE_CCG6DF_CFP))
     /* Disable interrupts. */
@@ -606,7 +621,7 @@ cy_en_usbpd_status_t Cy_USBPD_Adc_FreeRunCtrl(cy_stc_usbpd_context_t *context, c
     pd->intr3_cfg_adc_hs = temp_intr3_cfg_adc_hs;
 #endif /* (defined(CY_DEVICE_CCG6) || defined(CY_DEVICE_CCG6DF) || defined(CY_DEVICE_PMG1S3) || defined(CY_DEVICE_CCG6DF_CFP)) */
 
-#if defined(CY_DEVICE_CCG3)
+#if (defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3))
     if (adcId == CY_USBPD_ADC_ID_0)
     {
         /* Disable interrupts. */
@@ -626,7 +641,7 @@ cy_en_usbpd_status_t Cy_USBPD_Adc_FreeRunCtrl(cy_stc_usbpd_context_t *context, c
         pd->adc2_ctrl = (uint32_t)level | PDSS_ADC2_CTRL_ADC_ISO_N |
             (((uint32_t)input << PDSS_ADC2_CTRL_VSEL_POS) & PDSS_ADC2_CTRL_VSEL_MASK);
     }
-#endif /* defined(CY_DEVICE_CCG3) */
+#endif /* defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3) */
 
     /* Only one ADC supported on some devices. */
     CY_UNUSED_PARAMETER(adcId);
@@ -771,7 +786,7 @@ void Cy_USBPD_Adc_CompCtrl(cy_stc_usbpd_context_t *context, cy_en_usbpd_adc_id_t
     }
 #endif /* (defined(CY_DEVICE_CCG6) || defined(CY_DEVICE_CCG6DF) || defined(CY_DEVICE_PMG1S3) || defined(CY_DEVICE_CCG6DF_CFP)) */
 
-#if defined(CY_DEVICE_CCG3)
+#if (defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3))
     if (cb != NULL)
     {
         if (adcId == CY_USBPD_ADC_ID_0)
@@ -859,7 +874,7 @@ void Cy_USBPD_Adc_CompCtrl(cy_stc_usbpd_context_t *context, cy_en_usbpd_adc_id_t
             pd->intr1 = PDSS_INTR1_CMP_OUT2_CHANGED;
         }
     }
-#endif /* defined(CY_DEVICE_CCG3) */
+#endif /* defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3) */
 
     /* Only one ADC supported on some devices. */
     CY_UNUSED_PARAMETER(adcId);
@@ -1027,7 +1042,7 @@ bool Cy_USBPD_Adc_CompSample(cy_stc_usbpd_context_t *context, cy_en_usbpd_adc_id
     pd_adc_restore_intr(context, adcId, regAdcCtrl);
 #endif /* defined(CY_IP_MXUSBPD) */
 
-#if defined(CY_DEVICE_CCG3)
+#if (defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3))
     if (adcId == CY_USBPD_ADC_ID_0)
     {
         regAdcCtrl = pd->adc1_ctrl;
@@ -1096,7 +1111,7 @@ bool Cy_USBPD_Adc_CompSample(cy_stc_usbpd_context_t *context, cy_en_usbpd_adc_id
             }
         }
     }
-#endif /* defined(CY_DEVICE_CCG3) */
+#endif /* defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3) */
 
     Cy_SysLib_ExitCriticalSection(state);
 
@@ -1146,7 +1161,7 @@ bool Cy_USBPD_Adc_GetCompStatus(cy_stc_usbpd_context_t *context, cy_en_usbpd_adc
     }
 #endif /* (defined(CY_DEVICE_CCG6) || defined(CY_DEVICE_CCG6DF) || defined(CY_DEVICE_PMG1S3) || defined(CY_DEVICE_CCG6DF_CFP)) */
 
-#if defined(CY_DEVICE_CCG3)
+#if (defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3))
     if (adcId == CY_USBPD_ADC_ID_0)
     {
         if ((pd->adc1_ctrl & PDSS_ADC1_CTRL_CMP_OUT) != 0U)
@@ -1161,7 +1176,7 @@ bool Cy_USBPD_Adc_GetCompStatus(cy_stc_usbpd_context_t *context, cy_en_usbpd_adc
             return false;
         }
     }
-#endif /* defined(CY_DEVICE_CCG3) */
+#endif /* defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3) */
 
     return true;
 }
@@ -1196,7 +1211,9 @@ uint8_t Cy_USBPD_Adc_Sample(cy_stc_usbpd_context_t *context, cy_en_usbpd_adc_id_
 {
     PPDSS_REGS_T pd = context->base;
     uint32_t state;
+#if !defined(CY_DEVICE_CCG4PD3)
     uint32_t volatile timeout = 0;
+#endif /* !defined(CY_DEVICE_CCG4PD3) */
     uint8_t level = 0;
     uint32_t regAdcCtrl;
     (void)adcId;
@@ -1312,7 +1329,7 @@ uint8_t Cy_USBPD_Adc_Sample(cy_stc_usbpd_context_t *context, cy_en_usbpd_adc_id_
 
 #endif /* defined(CY_IP_MXUSBPD) */
 
-#if defined(CY_DEVICE_CCG3)
+#if (defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3))
     uint32_t rval;
 
     volatile uint32_t *adc_ctrl_reg_p;
@@ -1344,8 +1361,13 @@ uint8_t Cy_USBPD_Adc_Sample(cy_stc_usbpd_context_t *context, cy_en_usbpd_adc_id_
     /* Configure the input. */
     *adc_ctrl_reg_p = PDSS_ADC1_CTRL_ADC_ISO_N |
         (((uint32_t)input << PDSS_ADC1_CTRL_VSEL_POS) & PDSS_ADC1_CTRL_VSEL_MASK);
+    Cy_SysLib_DelayUs (2u);
     *adc_sar_ctrl_reg_p |= PDSS_ADC1_SAR_CTRL_SAR_EN;
 
+#if defined(CY_DEVICE_CCG4PD3)
+    /* With 1Mhz input clock the measurement doesn't take longer 10us */
+    Cy_SysLib_DelayUs (10u);
+#else
     /* Wait for sampling to complete or timeout. */
     while (timeout < PD_ADC_TIMEOUT_COUNT)
     {
@@ -1355,9 +1377,10 @@ uint8_t Cy_USBPD_Adc_Sample(cy_stc_usbpd_context_t *context, cy_en_usbpd_adc_id_
         }
         timeout++;
     }
+#endif /* defined(CY_DEVICE_CCG4PD3) */
 
     /* Delay required between SAR_EN bit to be cleared and value to be loaded. */
-    Cy_SysLib_DelayUs (2);
+    Cy_SysLib_DelayUs (2u);
 
     level = (uint8_t)((*adc_sar_ctrl_reg_p & PDSS_ADC1_SAR_CTRL_SAR_OUT_MASK) >>
             PDSS_ADC1_SAR_CTRL_SAR_OUT_POS);
@@ -1380,7 +1403,7 @@ uint8_t Cy_USBPD_Adc_Sample(cy_stc_usbpd_context_t *context, cy_en_usbpd_adc_id_
             pd->intr1_set |= adc_intr_mask;
         }
     }
-#endif /* defined(CY_DEVICE_CCG3) */
+#endif /* defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3) */
 
     Cy_SysLib_ExitCriticalSection(state);
 
@@ -2113,9 +2136,32 @@ void Cy_USBPD_Adc_IntrHandler(cy_stc_usbpd_context_t *context)
             context->adcCb[CY_USBPD_ADC_ID_0](context, compOut);
         }
     }
-#elif (defined(CY_DEVICE_CCG3))
+#elif (defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3))
     if ((pd->intr1_masked & PDSS_INTR1_CMP_OUT1_CHANGED) != 0U)
     {
+#if (defined(CY_DEVICE_CCG4PD3) && defined(PDL_VBUS_OVP_ENABLE))
+        if (context->usbpdConfig->vbusOvpConfig->mode == (uint8_t)CY_USBPD_VBUS_OVP_MODE_ADC)
+        {
+            /* Load the interrupt configuration. */
+            uint32_t intCfg = (pd->intr_1_cfg & PDSS_INTR_1_CFG_ADC1_CFG_MASK) >> PDSS_INTR_1_CFG_ADC1_CFG_POS;
+            uint8_t debounce = context->usbpdConfig->vbusOvpConfig->debounce;
+
+            while (debounce != 0U)
+            {
+                if (((intCfg == (uint32_t)CY_USBPD_ADC_INT_FALLING) && ((pd->adc1_ctrl & PDSS_ADC1_CTRL_CMP_OUT) == 0U)) ||
+                    ((intCfg == (uint32_t)CY_USBPD_ADC_INT_RISING) && ((pd->adc1_ctrl & PDSS_ADC1_CTRL_CMP_OUT) != 0U)))
+                {
+                    Cy_SysLib_DelayUs(1U);
+                    debounce--;
+                }
+                else
+                {
+                    return;
+                }
+            }
+        }
+#endif /* defined(CY_DEVICE_CCG4PD3) && defined(PDL_VBUS_OVP_ENABLE) */
+
         /* Disable the interrupt. */
         pd->intr1_mask &= ~PDSS_INTR1_CMP_OUT1_CHANGED;
 
@@ -2135,6 +2181,29 @@ void Cy_USBPD_Adc_IntrHandler(cy_stc_usbpd_context_t *context)
 
     if ((pd->intr1_masked & PDSS_INTR1_CMP_OUT2_CHANGED) != 0U)
     {
+#if (defined(CY_DEVICE_CCG4PD3) && defined(PDL_VBUS_OVP_ENABLE))
+        if (context->usbpdConfig->vbusOvpConfig->mode == (uint8_t)CY_USBPD_VBUS_OVP_MODE_ADC)
+        {
+            /* Load the interrupt configuration. */
+            uint32_t intCfg = (pd->intr_1_cfg & PDSS_INTR_1_CFG_ADC2_CFG_MASK) >> PDSS_INTR_1_CFG_ADC2_CFG_POS;
+            uint8_t debounce = context->usbpdConfig->vbusOvpConfig->debounce;
+
+            while (debounce != 0U)
+            {
+                if (((intCfg == (uint32_t)CY_USBPD_ADC_INT_FALLING) && ((pd->adc2_ctrl & PDSS_ADC2_CTRL_CMP_OUT) == 0U)) ||
+                    ((intCfg == (uint32_t)CY_USBPD_ADC_INT_RISING) && ((pd->adc2_ctrl & PDSS_ADC2_CTRL_CMP_OUT) != 0U)))
+                {
+                    Cy_SysLib_DelayUs(1U);
+                    debounce--;
+                }
+                else
+                {
+                    return;
+                }
+            }
+        }
+#endif /* defined(CY_DEVICE_CCG4PD3) && defined(PDL_VBUS_OVP_ENABLE) */
+
         /* Disable the interrupt. */
         pd->intr1_mask &= ~PDSS_INTR1_CMP_OUT2_CHANGED;
 
@@ -2373,7 +2442,7 @@ cy_en_usbpd_status_t Cy_USBPD_Vconn_Enable(cy_stc_usbpd_context_t *context, uint
 
     return CY_USBPD_STAT_SUCCESS;
 
-#elif defined(CY_DEVICE_CCG3)
+#elif (defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3))
     PPDSS_REGS_T pd = context->base;
 
     if (channel == CY_PD_CC_CHANNEL_1)
@@ -2512,7 +2581,7 @@ cy_en_usbpd_status_t Cy_USBPD_Vconn_Disable(cy_stc_usbpd_context_t *context, uin
 #endif /* defined(CY_DEVICE_CCG6DF_CFP) */
     return CY_USBPD_STAT_SUCCESS;
 
-#elif defined(CY_DEVICE_CCG3)
+#elif (defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3))
     PPDSS_REGS_T pd = context->base;
 
     if (channel == CY_PD_CC_CHANNEL_1)
@@ -2628,7 +2697,7 @@ bool Cy_USBPD_Vconn_IsPresent(cy_stc_usbpd_context_t *context, uint8_t channel)
     }
 #endif /* defined(CY_DEVICE_CCG6DF_CFP) */
 
-#if defined(CY_DEVICE_CCG3)
+#if (defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3))
     PPDSS_REGS_T pd = context->base;
 
     if (channel == CY_PD_CC_CHANNEL_1)
@@ -2639,7 +2708,7 @@ bool Cy_USBPD_Vconn_IsPresent(cy_stc_usbpd_context_t *context, uint8_t channel)
     {
         retVal = ((pd->pfet300_ctrl & PDSS_PFET300_CTRL_EN_SWITCH_CC2) != 0U);
     }
-#endif /* defined(CY_DEVICE_CCG3) */
+#endif /* defined(CY_DEVICE_CCG3) || defined(CY_DEVICE_CCG4PD3) */
 
     return retVal;
 }
@@ -4383,6 +4452,39 @@ void Cy_USBPD_Vbus_NgdoOff (cy_stc_usbpd_context_t *context, bool pfet)
 /** Vbus discharge drive strength at high voltages for PMG1S1. */
 #define DISCHG_DRIVE_STRENGTH_VBUS_HI_REVA      (0x03UL)
 
+ /* 
+  * The 68-pin PMG1-B2 MPN uses an external discharge circuit which is controlled using a GPIO
+  */
+#if (defined(CY_DEVICE_SERIES_PMG1B2))
+
+#define CY_GPIO_EXT_DISCH_PRT           (GPIO_PRT1)
+#define CY_GPIO_EXT_DISCH_PIN           (4)
+
+/*******************************************************************************
+* Function Name: Cy_USBPD_Vbus_ExtDischargeInit
+****************************************************************************//**
+*
+* Initialize and prepare to use pin that controls external discharge cirquit.
+*
+*******************************************************************************/
+void Cy_USBPD_Vbus_ExtDischargeInit(void)
+{
+    Cy_GPIO_Pin_FastInit(CY_GPIO_EXT_DISCH_PRT, CY_GPIO_EXT_DISCH_PIN, CY_GPIO_DM_STRONG, 0, HSIOM_SEL_GPIO);
+}
+
+/* Enable the external discharge circuit */
+static void Cy_USBPD_Vbus_ExtDischargeOn(void)
+{
+    Cy_GPIO_Write(CY_GPIO_EXT_DISCH_PRT, CY_GPIO_EXT_DISCH_PIN, 1 );
+}
+
+/* Disable the external discharge circuit */
+static void Cy_USBPD_Vbus_ExtDischargeOff(void)
+{
+    Cy_GPIO_Write(CY_GPIO_EXT_DISCH_PRT, CY_GPIO_EXT_DISCH_PIN, 0 );
+}
+#endif /* (defined(CY_DEVICE_SERIES_PMG1B2)) */
+
 /*******************************************************************************
 * Function Name: Cy_USBPD_Vbus_DischargeOn
 ****************************************************************************//**
@@ -4526,6 +4628,9 @@ void Cy_USBPD_Vbus_DischargeOn(cy_stc_usbpd_context_t *context)
     PPDSS_REGS_T pd = context->base;
     pd->vbus_ctrl |= PDSS_VBUS_CTRL_DISCHG_EN;
 
+#elif (defined(CY_DEVICE_SERIES_PMG1B2))
+    (void)context; 
+    Cy_USBPD_Vbus_ExtDischargeOn();
 #endif /* CY_DEVICE */
 
 #if (PSVP_FPGA_ENABLE)
@@ -4666,6 +4771,9 @@ void Cy_USBPD_Vbus_DischargeOff(cy_stc_usbpd_context_t *context)
     PPDSS_REGS_T pd = context->base;
     pd->vbus_ctrl &= ~PDSS_VBUS_CTRL_DISCHG_EN;
 
+#elif (defined(CY_DEVICE_SERIES_PMG1B2))
+    (void)context; 
+    Cy_USBPD_Vbus_ExtDischargeOff();
 #endif /* CY_DEVICE */
 
 #if PSVP_FPGA_ENABLE
@@ -5595,6 +5703,57 @@ void Cy_USBPD_Fault_Vconn_OcpDisable(cy_stc_usbpd_context_t *context)
     CY_UNUSED_PARAMETER(context);
 }
 
+/*******************************************************************************
+* Function Name: Cy_USBPD_Fault_Vconn_OcpConfigure
+****************************************************************************//**
+*
+* Configure the VConn power source Over-Current detection trip value.
+*
+* \param context
+* The pointer to the context structure \ref cy_stc_usbpd_context_t allocated
+* by the user. The structure is used during the USBPD operation for internal
+* configuration and data retention. The user must not modify anything
+* in this structure.
+*
+*******************************************************************************/
+void Cy_USBPD_Fault_Vconn_OcpConfigure(cy_stc_usbpd_context_t *context)
+{
+#if defined(PDL_VCONN_OCP_ENABLE)
+#if defined(CY_DEVICE_CCG6DF_CFP)
+
+    if (GET_VCONN_OCP_TABLE(context)->enable)
+    {
+        PPDSS_TRIMS_REGS_T pd_trims = (PPDSS_TRIMS_REGS_T)context->trimsBase;
+
+        uint32_t reg_val;
+        uint16_t configurable_value = (uint16_t)GET_VCONN_OCP_TABLE(context)->configurable_value;
+
+        /** 
+         * For Vconn OCP programmility, TRIM_OCP_30VCONN[7:4] bits in TRIM_30VCONN_2 register must be adjusted.
+         * The total OCP trip point is determined by the formula :  
+         * Vconn OCP Trip Point = (TRIM_OCP_30VCONN[7:4]*47.6mA) + (TRIM_OCP_30VCONN[3:0]*25.9mA) + (~157mA)
+         * The lower bits, TRIM_OCP_30VCONN[3:0], are fixed trim bits and should not be changed. 
+         * The default trip point is 650mA, corresponding to TRIM_OCP_30VCONN = 0x76.
+         * Since the configuration table uses a 50mA step size, and the lower-order bits and the constant term are fixed, 
+         * subtract 6 from the configuration value to get the correct setting for the TRIM_OCP_30VCONN[7:4] register with an accuracy of ±20mA.
+         */
+        configurable_value -= VCONN_OCP_CONFIG_VALUE_ADJUST;
+        configurable_value = (uint16_t)(configurable_value << VCONN_OCP_CONFIG_VALUE_POS);
+
+        reg_val = pd_trims->trim_30vconn_2;
+        reg_val &= VCONN_OCP_CONFIG_VALUE_MASK;
+        reg_val |= configurable_value;
+
+        pd_trims->trim_30vconn_2 = reg_val;
+    }
+    
+#else /* !defined(CY_DEVICE_CCG6DF_CFP) */
+    /* Avoid compiler warnings about unused arguments. */
+    CY_UNUSED_PARAMETER(context);
+#endif /* defined(CY_DEVICE_CCG6DF_CFP) */
+#endif /* defined(PDL_VCONN_OCP_ENABLE) */
+}
+
 #if PDL_VCONN_OCP_ENABLE
 #if (defined(CY_DEVICE_CCG7D) || defined(CY_DEVICE_CCG7S) || defined(CY_DEVICE_SERIES_WLC1))
 /*******************************************************************************
@@ -6045,10 +6204,19 @@ void Cy_USBPD_SetRefgenVoltage(cy_stc_usbpd_context_t *context, uint8_t vrefSel,
 * Flag indicating the type of gate driver to be controlled, true for
 * P_CTRL and false for C_CTRL.
 *
+* \note
+* In the CY_DEVICE_CCG6DF_CFP device, the RCP block does not have a dedicated OV
+* detection comparator. The RCP OV fault detection is implemented by leveraging
+* the OV block comparator instead. Due to this shared usage of the OV comparator,
+* RCP and OVP cannot be enabled simultaneously if the VBUS_RCP_OV_ENABLE macro
+* is configured to 1.
+* When the VBUS_RCP_OV_ENABLE macro is configured to 1, then the solution
+* layer should ensure that both \ref Cy_USBPD_Fault_Vbus_OvpEnable and
+* \ref Cy_USBPD_Fault_Vbus_RcpEnable are not called at the same time.
 *******************************************************************************/
 void Cy_USBPD_Fault_Vbus_OvpEnable(cy_stc_usbpd_context_t *context, uint16_t volt, cy_cb_vbus_fault_t cb, bool pctrl)
 {
-#if PDL_VBUS_OVP_ENABLE
+#if (PDL_VBUS_OVP_ENABLE && (!defined(CY_DEVICE_CCG4PD3)))
     PPDSS_REGS_T pd = context->base;
     uint32_t regVal;
     uint16_t threshold;
@@ -6155,6 +6323,11 @@ void Cy_USBPD_Fault_Vbus_OvpEnable(cy_stc_usbpd_context_t *context, uint16_t vol
 
     /* Calculate the actual reference voltage. Cap the value to the max. supported. */
 #if defined(CY_DEVICE_CCG6DF_CFP)
+    /* VBUS_C connection to OVP comparator through AMUX are different for Port 0 and Port 1.
+     * Port 0 - VBUS_C -> AMUX_NHV[8].0 -> OV Comparator.
+     * Port 1 - VBUS_C -> AMUX_NHV[7].0 -> OV Comparator. */
+    pd->amux_nhv_ctrl &= ~(1u << (8U - context->port));
+
     /* OV reference voltage min is 130mV for CFP. */
     vref = ((vref - OVP_REF8_VOLT_MIN) / OVP_REF_VOLT_STEP);
 #else
@@ -6315,7 +6488,7 @@ void Cy_USBPD_Fault_Vbus_OvpEnable(cy_stc_usbpd_context_t *context, uint16_t vol
 *******************************************************************************/
 void Cy_USBPD_Fault_Vbus_OvpDisable(cy_stc_usbpd_context_t *context, bool pctrl)
 {
-#if PDL_VBUS_OVP_ENABLE
+#if PDL_VBUS_OVP_ENABLE && !defined(CY_DEVICE_CCG4PD3)
 #if defined(CY_IP_MXUSBPD)
     PPDSS_REGS_T pd = context->base;
     uint32_t state;
@@ -6420,7 +6593,7 @@ void Cy_USBPD_Fault_Vbus_OvpDisable(cy_stc_usbpd_context_t *context, bool pctrl)
 *******************************************************************************/
 void Cy_USBPD_Fault_Vbus_OvpIntrHandler(cy_stc_usbpd_context_t *context)
 {
-#if PDL_VBUS_OVP_ENABLE
+#if ((PDL_VBUS_OVP_ENABLE || PDL_VBUS_RCP_OV_ENABLE) && (!defined(CY_DEVICE_CCG4PD3)))
     PPDSS_REGS_T pd = context->base;
 
 #if defined(CY_IP_MXUSBPD)
@@ -6428,11 +6601,26 @@ void Cy_USBPD_Fault_Vbus_OvpIntrHandler(cy_stc_usbpd_context_t *context)
     pd->intr5_mask &= ~(1U << CY_USBPD_VBUS_FILTER_ID_OV);
     pd->intr5 = 1U << CY_USBPD_VBUS_FILTER_ID_OV;
 
+#if PDL_VBUS_OVP_ENABLE
     /* Invoke OVP callback. */
     if (context->vbusOvpCbk != NULL)
     {
         context->vbusOvpCbk(context, true);
     }
+#endif /* PDL_VBUS_OVP_ENABLE */
+
+#if ((PDL_VBUS_RCP_OV_ENABLE) && (defined(CY_DEVICE_CCG6DF_CFP)))
+    /* CCGx_CFP device shares the common OVP comparator for the OVP and RCP OV 
+     * detection, allowing anyone can be configured at a time. The selection 
+     * between OVP and RCP OV should be handled at the solution layer.
+     */
+    /* Invoke RCP callback. */
+    if (context->vbusRcpCbk != NULL)
+    {
+        context->vbusRcpCbk(context, true);
+    }
+#endif /* ((PDL_VBUS_RCP_OV_ENABLE) && (defined(CY_DEVICE_CCG6DF_CFP))) */
+
 #elif defined(CY_IP_M0S8USBPD)
     /* Disable and clear UVOV interrupts. */
     pd->intr3_mask &= ~PDSS_INTR3_POS_OV_CHANGED;
@@ -6446,7 +6634,7 @@ void Cy_USBPD_Fault_Vbus_OvpIntrHandler(cy_stc_usbpd_context_t *context)
 #endif /* CY_IP */
 #else
     CY_UNUSED_PARAMETER(context);
-#endif /* PDL_VBUS_OVP_ENABLE */
+#endif /* (PDL_VBUS_OVP_ENABLE || PDL_VBUS_RCP_OV_ENABLE)*/
 }
 
 
@@ -7676,7 +7864,12 @@ void Cy_USBPD_Fault_Vbus_OcpEnable(cy_stc_usbpd_context_t *context, uint32_t cur
 #endif /* defined(PDL_VBUS_OCP_ENABLE) */
     CY_UNUSED_PARAMETER(context);
     CY_UNUSED_PARAMETER(current);
+#if ((PDL_VBUS_OCP_ENABLE) && defined(CY_DEVICE_SERIES_PMG1B2))
+    /* Set up OCP callback. */
+    context->vbusOcpCbk = cb;
+#else
     (void)(cy_cb_vbus_fault_t)cb;
+#endif /* (PDL_VBUS_OCP_ENABLE) && defined(CY_DEVICE_SERIES_PMG1B2) */
 }
 
 /*******************************************************************************
@@ -8393,6 +8586,11 @@ void Cy_USBPD_Vbus_LoadChangeISR_En(cy_stc_usbpd_context_t *context, uint32_t cu
 #define SFLASH_RCP_TRIM_VBUS_OV_5P4V_COLD   (0x0FFFF47Au)
 #endif /* PDL_VBUS_RCP_ENABLE */
 
+#if PDL_VBUS_RCP_OV_ENABLE
+#define SFLASH_RCP_VBUS_OV_5P4_TRIM         (0x0FFFF432u)
+#endif /* PDL_VBUS_RCP_OV_ENABLE */
+
+
 /*******************************************************************************
 * Function Name: Cy_USBPD_Fault_Vbus_RcpEnable
 ****************************************************************************//**
@@ -8417,10 +8615,13 @@ void Cy_USBPD_Vbus_LoadChangeISR_En(cy_stc_usbpd_context_t *context, uint32_t cu
 *******************************************************************************/
 void Cy_USBPD_Fault_Vbus_RcpEnable(cy_stc_usbpd_context_t *context, uint16_t volt, cy_cb_vbus_fault_t cb)
 {
-#if (defined(PDL_VBUS_RCP_ENABLE) && (defined(CY_DEVICE_CCG6) || defined(CY_DEVICE_PMG1S3) || defined(CY_DEVICE_CCG6DF_CFP)))
+#if (defined(PDL_VBUS_RCP_ENABLE) && (defined(CY_DEVICE_CCG6) || defined(CY_DEVICE_PMG1S3) || defined(CY_DEVICE_CCG7D) || defined(CY_DEVICE_CCG7S) || defined(CY_DEVICE_CCG6DF_CFP)))
     PPDSS_REGS_T pd = context->base;
+#if (!(defined(CY_DEVICE_CCG7D) || defined(CY_DEVICE_CCG7S)))
     uint32_t regval = 0;
     uint32_t vref = 0;
+#endif /* (!(defined(CY_DEVICE_CCG7D) || defined(CY_DEVICE_CCG7S))) */
+
 #if defined(CY_DEVICE_CCG6)    
     uint16_t trim_rcp_offset_value = 0;
 #endif /* defined(CY_DEVICE_CCG6) */
@@ -8757,7 +8958,6 @@ void Cy_USBPD_Fault_Vbus_RcpEnable(cy_stc_usbpd_context_t *context, uint16_t vol
     pd->intr13 = (PDSS_INTR13_CSA_OUT_CHANGED | PDSS_INTR13_CSA_COMP_OUT_CHANGED | PDSS_INTR13_CSA_VBUS_OVP_CHANGED);
     pd->intr13_mask |= (PDSS_INTR13_MASK_CSA_OUT_CHANGED_MASK | PDSS_INTR13_MASK_CSA_COMP_OUT_CHANGED_MASK | PDSS_INTR13_MASK_CSA_VBUS_OVP_CHANGED_MASK);
 #elif defined (CY_DEVICE_CCG6DF_CFP)
-    CY_UNUSED_PARAMETER(vref);
     /* Disable FET automode */
     Cy_USBPD_Fault_FetAutoModeDisable (context, true, CY_USBPD_VBUS_FILTER_ID_HSCSA_RCP);
 
@@ -8786,10 +8986,67 @@ void Cy_USBPD_Fault_Vbus_RcpEnable(cy_stc_usbpd_context_t *context, uint16_t vol
     /* Clear and enable the RCP Detect interrupt. */
     pd->intr13 = PDSS_INTR13_CSA_COMP_OUT_CHANGED;
     pd->intr13_mask |= PDSS_INTR13_MASK_CSA_COMP_OUT_CHANGED_MASK;
+
+#if PDL_VBUS_RCP_OV_ENABLE
+    /**** RCP detection configuration based on VBUS OV detect ***/
+
+    /* Disable the comparator. */
+    pd->comp_ctrl[CY_USBPD_VBUS_COMP_ID_OV] &= ~PDSS_COMP_CTRL_COMP_ISO_N;
+    pd->comp_ctrl[CY_USBPD_VBUS_COMP_ID_OV] |= PDSS_COMP_CTRL_COMP_PD;
+    
+    /* VBUS_P connection to OVP comparator through AMUX are different for Port 0 and Port 1.
+     * Port 0 - VBUS_P -> AMUX_NHV[8].1 -> OV Comparator.
+     * Port 1 - VBUS_P -> AMUX_NHV[7].1 -> OV Comparator. */
+    pd->amux_nhv_ctrl |= (1u << (8u - context->port));
+
+    /* Calculate the vref for the comparator using SFLASH data. */
+    vref = (uint32_t)(*((const uint8_t *)(SFLASH_RCP_VBUS_OV_5P4_TRIM + (((uint32_t)context->port) << 8))));
+    
+    /* Program reference voltage for OV comparator. */
+    Cy_USBPD_SetRefgenVoltage (context, vref, CY_USBPD_VREF_VBUS_OV);
+    
+    /* Turn on comparator. */
+    pd->comp_ctrl[CY_USBPD_VBUS_COMP_ID_OV] |= PDSS_COMP_CTRL_COMP_ISO_N;
+    pd->comp_ctrl[CY_USBPD_VBUS_COMP_ID_OV] &= ~PDSS_COMP_CTRL_COMP_PD;
+    Cy_SysLib_DelayUs(10);
+    
+    /* Filter configuration. */
+    pd->intr5_filter_cfg[CY_USBPD_VBUS_FILTER_ID_OV] &= ~PDSS_INTR5_FILTER_CFG_FILT_EN;
+
+    regval = pd->intr5_filter_cfg[CY_USBPD_VBUS_FILTER_ID_OV] &
+            ~(PDSS_INTR5_FILTER_CFG_FILT_CFG_MASK | PDSS_INTR5_FILTER_CFG_FILT_SEL_MASK |
+              PDSS_INTR5_FILTER_CFG_DPSLP_MODE | PDSS_INTR5_FILTER_CFG_FILT_RESET);
+    
+    /* Bypass filter configuration */
+    regval |= PDSS_INTR5_FILTER_CFG_FILT_BYPASS;
+    
+    pd->intr5_filter_cfg[CY_USBPD_VBUS_FILTER_ID_OV] = regval;
+    
+    /* Clear interrupt. */
+    pd->intr5 = (1U << CY_USBPD_VBUS_FILTER_ID_OV);
+
+    /* Enable Interrupt. */
+    pd->intr5_mask |= (1U << CY_USBPD_VBUS_FILTER_ID_OV);
+#else
+    CY_UNUSED_PARAMETER(vref);
+#endif /* PDL_VBUS_RCP_OV_ENABLE */
+#elif (defined(CY_DEVICE_CCG7S) || defined(CY_DEVICE_CCG7D))
+
+#if defined(CY_DEVICE_SERIES_PMG1B1)
+    PPDSS_TRIMS_REGS_T pd_trims = (PPDSS_TRIMS_REGS_T)context->trimsBase;
+    CY_USBPD_REG_FIELD_UPDATE(pd_trims->trim_bb_gdrvo_1, PDSS_TRIM_BB_GDRVO_1_TRIM_HSRCP, 0x2Eu);
+#endif /* defined(CY_DEVICE_SERIES_PMG1B1) */
+
+    /* Clear and enable Buck-boost Vout RCP detect interrupt. */
+    pd->intr17 = PDSS_INTR17_PDBB_GDRVO_HSRCP;
+    pd->intr17_mask |= PDSS_INTR17_MASK_PDBB_GDRVO_HSRCP_MASK;
 #endif /* CY_DEVICE */
 
+#if (!(defined(CY_DEVICE_CCG7S) || defined(CY_DEVICE_CCG7D)))
     /* Auto FET turn off mode. */
     Cy_USBPD_Fault_FetAutoModeEnable (context, true, CY_USBPD_VBUS_FILTER_ID_HSCSA_RCP);
+#endif /* !(defined(CY_DEVICE_CCG7S) || defined(CY_DEVICE_CCG7D)) */
+
     Cy_SysLib_ExitCriticalSection (state);
     CY_UNUSED_PARAMETER(volt);
 #else
@@ -8817,7 +9074,7 @@ void Cy_USBPD_Fault_Vbus_RcpEnable(cy_stc_usbpd_context_t *context, uint16_t vol
 *******************************************************************************/
 void Cy_USBPD_Fault_Vbus_RcpDisable(cy_stc_usbpd_context_t *context)
 {
-#if (defined(PDL_VBUS_RCP_ENABLE) && (defined(CY_DEVICE_CCG6) || defined(CY_DEVICE_PMG1S3) || defined(CY_DEVICE_CCG6DF_CFP)))
+#if (defined(PDL_VBUS_RCP_ENABLE) && (defined(CY_DEVICE_CCG6) || defined(CY_DEVICE_PMG1S3) || defined(CY_DEVICE_CCG7D) || defined(CY_DEVICE_CCG7S) || defined(CY_DEVICE_CCG6DF_CFP)))
     PPDSS_REGS_T pd = context->base;
     uint32_t state;
 #if defined(CY_DEVICE_CCG6)    
@@ -8858,11 +9115,32 @@ void Cy_USBPD_Fault_Vbus_RcpDisable(cy_stc_usbpd_context_t *context)
 
     /* Clear the interrupts. */
     pd->intr13 = PDSS_INTR13_CSA_COMP_OUT_CHANGED;
+
+#if PDL_VBUS_RCP_OV_ENABLE
+    /****** Disable OV based RCP detection. *********/
+
+    /* Disable the comparator. */
+    pd->comp_ctrl[CY_USBPD_VBUS_COMP_ID_OV] &= ~PDSS_COMP_CTRL_COMP_ISO_N;
+    pd->comp_ctrl[CY_USBPD_VBUS_COMP_ID_OV] |= PDSS_COMP_CTRL_COMP_PD;
+
+    /* Clear interrupt. */
+    pd->intr5 = (1U << CY_USBPD_VBUS_FILTER_ID_OV);
+
+    /* Disable interrupt. */
+    pd->intr5_mask &= ~(1U << CY_USBPD_VBUS_FILTER_ID_OV);
+#endif /* PDL_VBUS_RCP_OV_ENABLE */
 #endif /* CY_DEVICE */
 
     /* Remove RCP as source. */
     Cy_USBPD_Fault_FetAutoModeDisable (context, true, CY_USBPD_VBUS_FILTER_ID_HSCSA_RCP);
 #endif /* defined(CY_DEVICE_CCG6) || defined(CY_DEVICE_PMG1S3) || defined(CY_DEVICE_CCG6DF_CFP) */
+
+#if (defined(CY_DEVICE_CCG7S) || defined(CY_DEVICE_CCG7D))
+    /* Disable and Clear the interrupt. */
+    pd->intr17_mask &= ~PDSS_INTR17_MASK_PDBB_GDRVO_HSRCP_MASK;
+    pd->intr17 = PDSS_INTR17_PDBB_GDRVO_HSRCP;
+#endif /* (defined(CY_DEVICE_CCG7S) || defined(CY_DEVICE_CCG7D)) */
+
     Cy_SysLib_ExitCriticalSection (state);
 #else
     CY_UNUSED_PARAMETER(context);
@@ -9230,7 +9508,12 @@ static uint16_t Cy_USBPD_Fault_Vbus_Scp_SystemCalcLimit(cy_stc_usbpd_context_t *
     }
 
 #else /* (!CCG_LOAD_SHARING_ENABLE && !CCG_TEMP_BASED_VOLTAGE_THROTTLING && !CCG_VIN_BASED_VOLTAGE_THROTTLING) */
+#if (defined(CY_DEVICE_SERIES_PMG1B1))
+    /* For PMG1B1 devices, set SCP limit from device configurator table */
+    context->vbusScpLimit = (uint16_t)context->usbpdConfig->vbusScpConfig->threshold * 100u;
+#else
     context->vbusScpLimit = VBUS_SCP_THRESHOLD_6A;
+#endif /* (defined(CY_DEVICE_SERIES_PMG1B1)) */
 #endif /* (CCG_LOAD_SHARING_ENABLE || CCG_TEMP_BASED_VOLTAGE_THROTTLING || CCG_VIN_BASED_VOLTAGE_THROTTLING) */
 #endif /* VBUS_SCP_THRESHOLD_OVERRIDE */
 

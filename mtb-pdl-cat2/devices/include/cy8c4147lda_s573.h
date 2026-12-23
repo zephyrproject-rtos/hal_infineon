@@ -1,14 +1,10 @@
 /***************************************************************************//**
-* \file cy8c4147lda_s573.h
-*
-* \brief
 * CY8C4147LDA-S573 device header
 *
 ********************************************************************************
 * \copyright
-* (c) (2016-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
-*
+* (c) 2016-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 * SPDX-License-Identifier: Apache-2.0
 *
 * Licensed under the Apache License, Version 2.0 (the "License");
@@ -337,12 +333,10 @@ typedef enum {
 #define SCB1_BASE                               0x40250000UL
 #define SCB2_BASE                               0x40260000UL
 #define SCB3_BASE                               0x40270000UL
-#define SCB4_BASE                               0x40280000UL
 #define SCB0                                    ((CySCB_Type*) SCB0_BASE)                                         /* 0x40240000 */
 #define SCB1                                    ((CySCB_Type*) SCB1_BASE)                                         /* 0x40250000 */
 #define SCB2                                    ((CySCB_Type*) SCB2_BASE)                                         /* 0x40260000 */
 #define SCB3                                    ((CySCB_Type*) SCB3_BASE)                                         /* 0x40270000 */
-#define SCB4                                    ((CySCB_Type*) SCB4_BASE)                                         /* 0x40280000 */
 
 /*******************************************************************************
 *                                     MSC

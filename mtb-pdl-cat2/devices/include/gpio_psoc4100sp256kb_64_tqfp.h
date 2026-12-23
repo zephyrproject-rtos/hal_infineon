@@ -1,14 +1,10 @@
 /***************************************************************************//**
-* \file gpio_psoc4100sp256kb_64_tqfp.h
-*
-* \brief
 * PSOC4100Sp256KB device GPIO header for 64-TQFP package
 *
 ********************************************************************************
 * \copyright
-* (c) (2016-2025), Cypress Semiconductor Corporation (an Infineon company) or
-* an affiliate of Cypress Semiconductor Corporation.
-*
+* (c) 2016-2026, Infineon Technologies AG or an affiliate of
+* Infineon Technologies AG.
 * SPDX-License-Identifier: Apache-2.0
 *
 * Licensed under the Apache License, Version 2.0 (the "License");
@@ -300,12 +296,12 @@ typedef enum
 #define CSD_CMODPADD_PIN                2u
 #define CSD_CMODPADS_PORT               4u
 #define CSD_CMODPADS_PIN                2u
+#define CSD_CSHIELDPADS_PORT            4u
+#define CSD_CSHIELDPADS_PIN             1u
 #define CSD_CSH_TANKPADD_PORT           4u
 #define CSD_CSH_TANKPADD_PIN            3u
 #define CSD_CSH_TANKPADS_PORT           4u
 #define CSD_CSH_TANKPADS_PIN            3u
-#define CSD_CSHIELDPADS_PORT            4u
-#define CSD_CSHIELDPADS_PIN             1u
 #define CSD_VREF_EXT_PORT               4u
 #define CSD_VREF_EXT_PIN                0u
 #define CSD_VREF_EXT_HSCOMP_PORT        4u
@@ -342,10 +338,6 @@ typedef enum
 #define PASS0_CTB0_PADS6_PIN            6u
 #define PASS0_CTB0_PADS7_PORT           1u
 #define PASS0_CTB0_PADS7_PIN            7u
-#define PASS0_SAR_EXT_VREF0_PORT        1u
-#define PASS0_SAR_EXT_VREF0_PIN         7u
-#define PASS0_SAR_EXT_VREF1_PORT        1u
-#define PASS0_SAR_EXT_VREF1_PIN         7u
 #define PASS0_SARMUX_PADS0_PORT         2u
 #define PASS0_SARMUX_PADS0_PIN          0u
 #define PASS0_SARMUX_PADS1_PORT         2u
@@ -362,6 +354,10 @@ typedef enum
 #define PASS0_SARMUX_PADS6_PIN          6u
 #define PASS0_SARMUX_PADS7_PORT         2u
 #define PASS0_SARMUX_PADS7_PIN          7u
+#define PASS0_SAR_EXT_VREF0_PORT        1u
+#define PASS0_SAR_EXT_VREF0_PIN         7u
+#define PASS0_SAR_EXT_VREF1_PORT        1u
+#define PASS0_SAR_EXT_VREF1_PIN         7u
 #define PASS1_CTB0_OA0_OUT_10X_PORT     6u
 #define PASS1_CTB0_OA0_OUT_10X_PIN      4u
 #define PASS1_CTB0_PADS0_PORT           6u
@@ -372,10 +368,6 @@ typedef enum
 #define PASS1_CTB0_PADS2_PIN            4u
 #define PASS1_CTB0_PADS6_PORT           6u
 #define PASS1_CTB0_PADS6_PIN            5u
-#define PASS1_SAR_EXT_VREF0_PORT        6u
-#define PASS1_SAR_EXT_VREF0_PIN         5u
-#define PASS1_SAR_EXT_VREF1_PORT        6u
-#define PASS1_SAR_EXT_VREF1_PIN         5u
 #define PASS1_SARMUX_PADS0_PORT         3u
 #define PASS1_SARMUX_PADS0_PIN          0u
 #define PASS1_SARMUX_PADS1_PORT         3u
@@ -392,6 +384,10 @@ typedef enum
 #define PASS1_SARMUX_PADS6_PIN          6u
 #define PASS1_SARMUX_PADS7_PORT         3u
 #define PASS1_SARMUX_PADS7_PIN          7u
+#define PASS1_SAR_EXT_VREF0_PORT        6u
+#define PASS1_SAR_EXT_VREF0_PIN         5u
+#define PASS1_SAR_EXT_VREF1_PORT        6u
+#define PASS1_SAR_EXT_VREF1_PIN         5u
 #define SRSS_ADFT_POR_PAD_HV_PORT       0u
 #define SRSS_ADFT_POR_PAD_HV_PIN        6u
 #define WCO_WCO_IN_PORT                 0u
