@@ -510,12 +510,12 @@ cy_en_rtc_status_t Cy_RTC_SetDateAndTimeDirect(uint32_t sec, uint32_t min, uint3
     uint32_t tmpDate;
     uint32_t interruptState;
 
-    CY_ASSERT_L3(CY_RTC_IS_SEC_VALID(sec));
-    CY_ASSERT_L3(CY_RTC_IS_MIN_VALID(min));
-    CY_ASSERT_L3(CY_RTC_IS_HOUR_VALID(hour));
-    CY_ASSERT_L3(CY_RTC_IS_MONTH_VALID(month));
-    CY_ASSERT_L3(CY_RTC_IS_YEAR_SHORT_VALID(year));
-    CY_ASSERT_L3(CY_RTC_IS_DATE_VALID(date, Cy_RTC_DaysInMonth(month, year + CY_RTC_TWO_THOUSAND_YEARS)));
+    if (!CY_RTC_IS_SEC_VALID(sec) || !CY_RTC_IS_MIN_VALID(min) || !CY_RTC_IS_HOUR_VALID(hour) ||
+        !CY_RTC_IS_MONTH_VALID(month) || !CY_RTC_IS_YEAR_SHORT_VALID(year) ||
+        !CY_RTC_IS_DATE_VALID(date, Cy_RTC_DaysInMonth(month, year + CY_RTC_TWO_THOUSAND_YEARS)))
+    {
+        return CY_RTC_BAD_PARAM;
+    }
 
     /* Fill the date and time structure */
     curTimeAndDate.sec = sec;
